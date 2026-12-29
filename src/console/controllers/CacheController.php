@@ -1,16 +1,16 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\console\controllers;
+namespace homm\hommpagecache\console\controllers;
 
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\HOMMPageCache;
 
 use yii\console\Controller;
 use yii\console\ExitCode;
@@ -20,7 +20,7 @@ use yii\helpers\Console;
  * Manage page cache
  *
  * @author    Benjamin Ammann
- * @package   PageCache
+ * @package   HOMMPageCache
  * @since     1.2.1
  */
 class CacheController extends Controller
@@ -72,7 +72,7 @@ class CacheController extends Controller
 
         $siteId = $this->siteId ?? null;
 
-        PageCache::$plugin->createCacheService->create($siteId);
+        HOMMPageCache::$plugin->createCacheService->create($siteId);
 
         Console::output('Job successfully queued and started.');
         return ExitCode::OK;
@@ -86,7 +86,7 @@ class CacheController extends Controller
      */
     public function actionGenerateUrls(string $urls)
     {
-        $result = PageCache::$plugin->createCacheService->generateUrls(explode(',', $urls));
+        $result = HOMMPageCache::$plugin->createCacheService->generateUrls(explode(',', $urls));
 
         Console::output(sprintf(
             'Generated %d page(s), %d failed, %d skipped (unknown site).',
@@ -107,7 +107,7 @@ class CacheController extends Controller
     {
         Console::output('Start the refresh cache job...');
 
-        PageCache::$plugin->refreshCacheService->refresh($this->siteId, $this->parseTags());
+        HOMMPageCache::$plugin->refreshCacheService->refresh($this->siteId, $this->parseTags());
 
         Console::output('Job successfully queued and started.');
         return ExitCode::OK;
@@ -122,7 +122,7 @@ class CacheController extends Controller
     {
         Console::output('Delete cache...');
 
-        PageCache::$plugin->deleteCacheService->delete($this->siteId, $this->parseTags());
+        HOMMPageCache::$plugin->deleteCacheService->delete($this->siteId, $this->parseTags());
 
         Console::output('Done');
         return ExitCode::OK;
@@ -136,7 +136,7 @@ class CacheController extends Controller
      */
     public function actionRefreshExpired()
     {
-        $count = PageCache::$plugin->refreshCacheService->refreshExpired();
+        $count = HOMMPageCache::$plugin->refreshCacheService->refreshExpired();
 
         Console::output("Entries with a passed post or expiry date: {$count}");
         return ExitCode::OK;

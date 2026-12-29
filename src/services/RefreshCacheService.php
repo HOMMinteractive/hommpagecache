@@ -1,15 +1,15 @@
 <?php
 
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\services;
+namespace homm\hommpagecache\services;
 
 use Craft;
 use craft\base\Element;
@@ -18,15 +18,15 @@ use craft\elements\GlobalSet;
 use craft\elements\Entry;
 use craft\helpers\Db;
 use craft\helpers\ElementHelper;
-use suhype\pagecache\PageCache;
-use suhype\pagecache\records\PageCacheRecord;
+use homm\hommpagecache\HOMMPageCache;
+use homm\hommpagecache\records\PageCacheRecord;
 
 /**
  * Collects changed elements during a request and refreshes the affected pages once at the end,
  * depending on the refresh mode.
  *
  * @author    Benjamin Ammann
- * @package   PageCache
+ * @package   HOMMPageCache
  * @since     0.0.1
  */
 class RefreshCacheService extends PageCacheService
@@ -66,7 +66,7 @@ class RefreshCacheService extends PageCacheService
      */
     public function elementChanged(Element $element, bool $deleted = false): void
     {
-        if (!PageCache::$plugin->settings->enabled) {
+        if (!HOMMPageCache::$plugin->settings->enabled) {
             return;
         }
 
@@ -77,7 +77,7 @@ class RefreshCacheService extends PageCacheService
 
         if ($deleted) {
             // Hard deletes remove the tracking rows, so resolve the pages right away
-            foreach (PageCache::$plugin->trackingService->getCacheIdsForElementIds([$element->id]) as $cacheId) {
+            foreach (HOMMPageCache::$plugin->trackingService->getCacheIdsForElementIds([$element->id]) as $cacheId) {
                 $this->changedCacheIds[$cacheId] = $cacheId;
             }
 
@@ -110,8 +110,8 @@ class RefreshCacheService extends PageCacheService
             return;
         }
 
-        $settings = PageCache::$plugin->settings;
-        $tracking = PageCache::$plugin->trackingService;
+        $settings = HOMMPageCache::$plugin->settings;
+        $tracking = HOMMPageCache::$plugin->trackingService;
         $pages = [];
         $checks = [];
 
@@ -182,7 +182,7 @@ class RefreshCacheService extends PageCacheService
             return;
         }
 
-        $settings = PageCache::$plugin->settings;
+        $settings = HOMMPageCache::$plugin->settings;
         $toDelete = [];
         $toQueue = [];
 
@@ -196,7 +196,7 @@ class RefreshCacheService extends PageCacheService
             }
         }
 
-        PageCache::$plugin->deleteCacheService->deleteUrls($toDelete);
+        HOMMPageCache::$plugin->deleteCacheService->deleteUrls($toDelete);
         $this->queuePages($toQueue, $ensureJob);
     }
 
@@ -312,7 +312,7 @@ class RefreshCacheService extends PageCacheService
      */
     public function refreshExpiredIfDue(): void
     {
-        if (!PageCache::$plugin->settings->enabled) {
+        if (!HOMMPageCache::$plugin->settings->enabled) {
             return;
         }
 

@@ -1,8 +1,8 @@
 {% import '_includes/forms' as forms %}
 
-{% set siteOptions = [{ value: '', label: 'All sites'|t('pagecache') }]|merge(sites|map(site => { value: site.id, label: site.name })) %}
+{% set siteOptions = [{ value: '', label: 'All sites'|t('hommpagecache') }]|merge(sites|map(site => { value: site.id, label: site.name })) %}
 {% set redirect = craft.app.request.pathInfo %}
-{% do view.registerTranslations('pagecache', ['Copied to the clipboard.']) %}
+{% do view.registerTranslations('hommpagecache', ['Copied to the clipboard.']) %}
 
 <div id="pagecache-utility">
 
@@ -12,7 +12,7 @@
             {% include '_includes/tabs' with {
                 containerAttributes: { id: 'pagecache-tabs' },
                 tabs: pagecacheTabs,
-                tablistLabel: 'Page Cache'|t('pagecache'),
+                tablistLabel: 'Page Cache'|t('hommpagecache'),
             } %}
         </div>
     {% endif %}
@@ -20,9 +20,9 @@
     <div id="pagecache-overview">
 
     {# Notices and improvement suggestions #}
-    <h2>{{ 'Notices'|t('pagecache') }}</h2>
+    <h2>{{ 'Notices'|t('hommpagecache') }}</h2>
     {% if notices is empty %}
-        <p class="pagecache-ok">{{ iconSvg('circle-check') }} {{ 'Everything looks fine.'|t('pagecache') }}</p>
+        <p class="pagecache-ok">{{ iconSvg('circle-check') }} {{ 'Everything looks fine.'|t('hommpagecache') }}</p>
     {% else %}
         {% for notice in notices %}
             <div class="pagecache-notice pagecache-notice--{{ notice.level }}" data-pagecache-notice="{{ notice.key }}">
@@ -50,26 +50,26 @@
     <hr>
 
     {# Overview, updated every few seconds #}
-    <h2>{{ 'Overview'|t('pagecache') }}</h2>
+    <h2>{{ 'Overview'|t('hommpagecache') }}</h2>
     <table class="data fullwidth" data-pagecache-stats>
         <tbody>
             <tr>
-                <th>{{ 'Refresh mode'|t('pagecache') }}</th>
-                <td>{{ ('refreshMode.' ~ settings.refreshMode)|t('pagecache') }}</td>
+                <th>{{ 'Refresh mode'|t('hommpagecache') }}</th>
+                <td>{{ ('refreshMode.' ~ settings.refreshMode)|t('hommpagecache') }}</td>
             </tr>
             {% for row in stats.sites %}
                 <tr>
-                    <th>{{ 'Cached pages'|t('pagecache') }}{% if stats.sites|length > 1 %} ({{ row.site }}){% endif %}</th>
+                    <th>{{ 'Cached pages'|t('hommpagecache') }}{% if stats.sites|length > 1 %} ({{ row.site }}){% endif %}</th>
                     <td data-pagecache-stat="site-{{ row.id }}">{{ row.pages|number }}</td>
                 </tr>
             {% endfor %}
             <tr>
-                <th>{{ 'Pages in the queue'|t('pagecache') }}</th>
-                <td><span data-pagecache-stat="queued">{{ stats.queued|number }}</span><span data-pagecache-stat-wrap="checks" class="light{{ not stats.checks ? ' hidden' }}"> (+ {{ 'Elements to check'|t('pagecache') }}: <span data-pagecache-stat="checks">{{ stats.checks|number }}</span>)</span></td>
+                <th>{{ 'Pages in the queue'|t('hommpagecache') }}</th>
+                <td><span data-pagecache-stat="queued">{{ stats.queued|number }}</span><span data-pagecache-stat-wrap="checks" class="light{{ not stats.checks ? ' hidden' }}"> (+ {{ 'Elements to check'|t('hommpagecache') }}: <span data-pagecache-stat="checks">{{ stats.checks|number }}</span>)</span></td>
             </tr>
             {% if settings.trackDependencies %}
                 <tr>
-                    <th>{{ 'Tracked elements / element queries'|t('pagecache') }}</th>
+                    <th>{{ 'Tracked elements / element queries'|t('hommpagecache') }}</th>
                     <td><span data-pagecache-stat="elements">{{ stats.tracking.elements|number }}</span> / <span data-pagecache-stat="queries">{{ stats.tracking.queries|number }}</span></td>
                 </tr>
             {% endif %}
@@ -80,11 +80,11 @@
 
     {# Actions for the whole cache #}
     <h2 class="flex gap-xs">
-        {{ 'Actions'|t('pagecache') }}
+        {{ 'Actions'|t('hommpagecache') }}
         <span class="info">
-            <strong>{{ 'Refresh cache'|t('pagecache') }}:</strong> {{ 'Renews all cached pages depending on the refresh mode.'|t('pagecache') }}<br><br>
-            <strong>{{ 'Cache all pages'|t('pagecache') }}:</strong> {{ 'Caches every page with a URL, also pages nobody visited yet. Existing caches stay until they are replaced.'|t('pagecache') }}<br><br>
-            <strong>{{ 'Delete cache'|t('pagecache') }}:</strong> {{ 'Deletes all cached pages right away. Visitors get the live pages until they are cached again.'|t('pagecache') }}
+            <strong>{{ 'Refresh cache'|t('hommpagecache') }}:</strong> {{ 'Renews all cached pages depending on the refresh mode.'|t('hommpagecache') }}<br><br>
+            <strong>{{ 'Cache all pages'|t('hommpagecache') }}:</strong> {{ 'Caches every page with a URL, also pages nobody visited yet. Existing caches stay until they are replaced.'|t('hommpagecache') }}<br><br>
+            <strong>{{ 'Delete cache'|t('hommpagecache') }}:</strong> {{ 'Deletes all cached pages right away. Visitors get the live pages until they are cached again.'|t('hommpagecache') }}
         </span>
     </h2>
 
@@ -94,16 +94,16 @@
 
         {% if sites|length > 1 %}
             {{ forms.selectField({
-                label: 'Site'|t('pagecache'),
+                label: 'Site'|t('hommpagecache'),
                 name: 'siteId',
                 options: siteOptions,
             }) }}
         {% endif %}
 
         <div class="flex flex-wrap gap-s">
-            <button type="submit" class="btn" name="action" value="pagecache/utility/refresh">{{ 'Refresh cache'|t('pagecache') }}</button>
-            <button type="submit" class="btn" name="action" value="pagecache/utility/warm">{{ 'Cache all pages'|t('pagecache') }}</button>
-            <button type="submit" class="btn caution" name="action" value="pagecache/utility/clear">{{ 'Delete cache'|t('pagecache') }}</button>
+            <button type="submit" class="btn" name="action" value="hommpagecache/utility/refresh">{{ 'Refresh cache'|t('hommpagecache') }}</button>
+            <button type="submit" class="btn" name="action" value="hommpagecache/utility/warm">{{ 'Cache all pages'|t('hommpagecache') }}</button>
+            <button type="submit" class="btn caution" name="action" value="hommpagecache/utility/clear">{{ 'Delete cache'|t('hommpagecache') }}</button>
         </div>
     </form>
 
@@ -112,18 +112,18 @@
     <form method="post" accept-charset="UTF-8">
         {{ csrfInput() }}
         {{ redirectInput(redirect) }}
-        {{ actionInput('pagecache/utility/refresh-urls') }}
+        {{ actionInput('hommpagecache/utility/refresh-urls') }}
 
         {{ forms.textareaField({
-            label: 'Refresh pages by URL'|t('pagecache'),
-            instructions: 'One full URL per line.'|t('pagecache'),
+            label: 'Refresh pages by URL'|t('hommpagecache'),
+            instructions: 'One full URL per line.'|t('hommpagecache'),
             name: 'urls',
             rows: 4,
             placeholder: siteUrl('example'),
             class: 'code',
         }) }}
 
-        <button type="submit" class="btn">{{ 'Refresh pages'|t('pagecache') }}</button>
+        <button type="submit" class="btn">{{ 'Refresh pages'|t('hommpagecache') }}</button>
     </form>
 
     <hr>
@@ -131,32 +131,32 @@
     <form method="post" accept-charset="UTF-8">
         {{ csrfInput() }}
         {{ redirectInput(redirect) }}
-        {{ actionInput('pagecache/utility/refresh') }}
+        {{ actionInput('hommpagecache/utility/refresh') }}
 
         {{ forms.textField({
-            label: 'Refresh pages by tag'|t('pagecache'),
-            instructions: 'Comma separated, see `craft.pagecache.tags()` in the README.'|t('pagecache'),
+            label: 'Refresh pages by tag'|t('hommpagecache'),
+            instructions: 'Comma separated, see `craft.hommpagecache.tags()` in the README.'|t('hommpagecache'),
             name: 'tags',
             placeholder: 'news, events',
         }) }}
 
-        <button type="submit" class="btn">{{ 'Refresh pages'|t('pagecache') }}</button>
+        <button type="submit" class="btn">{{ 'Refresh pages'|t('hommpagecache') }}</button>
     </form>
     </div>
 
     {# Template optimizations #}
     <div id="pagecache-templates" class="hidden">
         <div class="flex flex-wrap gap-s" style="margin-bottom: var(--l);">
-            <button type="button" class="btn" data-pagecache-rescan>{{ 'Check templates again'|t('pagecache') }}</button>
+            <button type="button" class="btn" data-pagecache-rescan>{{ 'Check templates again'|t('hommpagecache') }}</button>
             {% if combinedPrompt %}
-                <button type="button" class="btn" data-pagecache-copy="pagecache-prompt-all">{{ iconSvg('copy') }} {{ 'Copy AI prompt for all'|t('pagecache') }}</button>
+                <button type="button" class="btn" data-pagecache-copy="pagecache-prompt-all">{{ iconSvg('copy') }} {{ 'Copy AI prompt for all'|t('hommpagecache') }}</button>
                 <textarea id="pagecache-prompt-all" class="hidden" readonly>{{ combinedPrompt }}</textarea>
             {% endif %}
         </div>
-        <p class="light">{{ 'Templates in `templates/` are checked (refreshed hourly), pages are added while they are rendered. The AI prompts can be pasted into a coding assistant (e.g. Claude Code, Cursor, Copilot) in the project.'|t('pagecache')|md(inlineOnly=true) }}</p>
+        <p class="light">{{ 'Templates in `templates/` are checked (refreshed hourly), pages are added while they are rendered. The AI prompts can be pasted into a coding assistant (e.g. Claude Code, Cursor, Copilot) in the project.'|t('hommpagecache')|md(inlineOnly=true) }}</p>
 
         {% if findings is empty %}
-            <p class="pagecache-ok">{{ iconSvg('circle-check') }} {{ 'No template optimizations found.'|t('pagecache') }}</p>
+            <p class="pagecache-ok">{{ iconSvg('circle-check') }} {{ 'No template optimizations found.'|t('hommpagecache') }}</p>
         {% endif %}
 
         {% for finding in findings %}
@@ -165,7 +165,7 @@
                 <div class="pagecache-notice__body">
                     <h3>{{ finding.title|md(inlineOnly=true) }}</h3>
                     <p>{{ finding.description|md(inlineOnly=true) }}</p>
-                    <p><strong>{{ 'How to fix'|t('pagecache') }}:</strong> {{ finding.fix|md(inlineOnly=true) }}</p>
+                    <p><strong>{{ 'How to fix'|t('hommpagecache') }}:</strong> {{ finding.fix|md(inlineOnly=true) }}</p>
                     {% if finding.files %}
                         <ul class="pagecache-finding__files">
                             {% for match in finding.files %}
@@ -182,13 +182,13 @@
                         </ul>
                     {% endif %}
                     <div class="flex flex-wrap gap-s">
-                        <button type="button" class="btn small" data-pagecache-copy="pagecache-prompt-{{ loop.index }}">{{ iconSvg('copy') }} {{ 'Copy AI prompt'|t('pagecache') }}</button>
+                        <button type="button" class="btn small" data-pagecache-copy="pagecache-prompt-{{ loop.index }}">{{ iconSvg('copy') }} {{ 'Copy AI prompt'|t('hommpagecache') }}</button>
                         {% if finding.docs %}
-                            <a class="go" href="{{ finding.docs }}" target="_blank" rel="noopener">{{ 'Documentation'|t('pagecache') }}</a>
+                            <a class="go" href="{{ finding.docs }}" target="_blank" rel="noopener">{{ 'Documentation'|t('hommpagecache') }}</a>
                         {% endif %}
                     </div>
                     <details>
-                        <summary class="light">{{ 'Show AI prompt'|t('pagecache') }}</summary>
+                        <summary class="light">{{ 'Show AI prompt'|t('hommpagecache') }}</summary>
                         <textarea id="pagecache-prompt-{{ loop.index }}" class="text fullwidth code" rows="10" readonly>{{ finding.prompt }}</textarea>
                     </details>
                 </div>
@@ -284,7 +284,7 @@
 
     $root.querySelector('[data-pagecache-rescan]')?.addEventListener('click', (e) => {
         e.currentTarget.classList.add('loading');
-        Craft.sendActionRequest('POST', 'pagecache/utility/rescan-templates').then(() => {
+        Craft.sendActionRequest('POST', 'hommpagecache/utility/rescan-templates').then(() => {
             sessionStorage.setItem('pagecache-tab', 'pagecache-templates');
             location.reload();
         });
@@ -295,7 +295,7 @@
         $button.addEventListener('click', () => {
             const text = document.getElementById($button.dataset.pagecacheCopy).value;
             navigator.clipboard.writeText(text).then(
-                () => Craft.cp.displayNotice(Craft.t('pagecache', 'Copied to the clipboard.')),
+                () => Craft.cp.displayNotice(Craft.t('hommpagecache', 'Copied to the clipboard.')),
                 () => Craft.cp.displayError()
             );
         });
@@ -305,7 +305,7 @@
     $root.querySelectorAll('[data-pagecache-dismiss]').forEach(($button) => {
         $button.addEventListener('click', () => {
             const $notice = $button.closest('[data-pagecache-notice]');
-            Craft.sendActionRequest('POST', 'pagecache/utility/dismiss-notice', {
+            Craft.sendActionRequest('POST', 'hommpagecache/utility/dismiss-notice', {
                 data: { key: $notice.dataset.pagecacheNotice },
             }).then(() => $notice.remove());
         });
@@ -324,7 +324,7 @@
             return;
         }
 
-        Craft.sendActionRequest('GET', 'pagecache/utility/stats').then(({ data }) => {
+        Craft.sendActionRequest('GET', 'hommpagecache/utility/stats').then(({ data }) => {
             data.sites.forEach((site) => set(`site-${site.id}`, site.pages));
             set('queued', data.queued);
             set('checks', data.checks);

@@ -1,10 +1,10 @@
 <?php
 
-namespace suhype\pagecache\migrations;
+namespace homm\hommpagecache\migrations;
 
 use Craft;
 use craft\db\Migration;
-use suhype\pagecache\records\PageCacheQueueRecord;
+use homm\hommpagecache\records\PageCacheQueueRecord;
 
 /**
  * m230723_161746_create_pagecachequeuerecord migration.

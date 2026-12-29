@@ -1,27 +1,27 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\jobs;
+namespace homm\hommpagecache\jobs;
 
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\HOMMPageCache;
 
 use Craft;
 use craft\base\Element;
 use craft\helpers\Db;
 use craft\queue\BaseJob;
-use suhype\pagecache\db\Table;
+use homm\hommpagecache\db\Table;
 use GuzzleHttp\Client;
 use GuzzleHttp\Pool;
-use suhype\pagecache\records\PageCacheQueueRecord;
-use suhype\pagecache\records\PageCacheRecord;
-use suhype\pagecache\services\PageCacheService;
+use homm\hommpagecache\records\PageCacheQueueRecord;
+use homm\hommpagecache\records\PageCacheRecord;
+use homm\hommpagecache\services\PageCacheService;
 use yii\queue\RetryableJobInterface;
 
 /**
@@ -29,7 +29,7 @@ use yii\queue\RetryableJobInterface;
  * deletes pages that are not live anymore and generates the cache of the others.
  *
  * @author    Benjamin Ammann
- * @package   PageCache
+ * @package   HOMMPageCache
  * @since     0.0.1
  */
 class PageCacheTask extends BaseJob implements RetryableJobInterface
@@ -81,7 +81,7 @@ class PageCacheTask extends BaseJob implements RetryableJobInterface
         if (!$mutex->acquire(self::MUTEX_NAME)) {
             // Another job is running, it processes the queued pages as well. Check again later,
             // in case it finished before the latest pages were queued.
-            PageCache::$plugin->pageCacheService->ensureQueueJob(60);
+            HOMMPageCache::$plugin->pageCacheService->ensureQueueJob(60);
             return;
         }
 
@@ -112,15 +112,15 @@ class PageCacheTask extends BaseJob implements RetryableJobInterface
                 }
             }
 
-            if (!$continue && PageCache::$plugin->settings->trackDependencies) {
-                PageCache::$plugin->trackingService->cleanup();
+            if (!$continue && HOMMPageCache::$plugin->settings->trackDependencies) {
+                HOMMPageCache::$plugin->trackingService->cleanup();
             }
         } finally {
             $mutex->release(self::MUTEX_NAME);
         }
 
         if ($continue) {
-            PageCache::$plugin->pageCacheService->ensureQueueJob();
+            HOMMPageCache::$plugin->pageCacheService->ensureQueueJob();
         }
     }
 
@@ -146,7 +146,7 @@ class PageCacheTask extends BaseJob implements RetryableJobInterface
 
     private function createClient(): Client
     {
-        return PageCache::$plugin->pageCacheService->createGenerateClient();
+        return HOMMPageCache::$plugin->pageCacheService->createGenerateClient();
     }
 
     /**
@@ -185,12 +185,12 @@ class PageCacheTask extends BaseJob implements RetryableJobInterface
      */
     private function processChecks($queue): void
     {
-        $tracking = PageCache::$plugin->trackingService;
-        $refresh = PageCache::$plugin->refreshCacheService;
+        $tracking = HOMMPageCache::$plugin->trackingService;
+        $refresh = HOMMPageCache::$plugin->refreshCacheService;
         $elements = Craft::$app->getElements();
 
         while (!empty($rows = $this->claimRows(true, self::CHECK_BATCH_SIZE))) {
-            $this->setProgress($queue, 0, Craft::t('pagecache', 'Finding affected pages'));
+            $this->setProgress($queue, 0, Craft::t('hommpagecache', 'Finding affected pages'));
 
             // One query per element type and stored query, for all elements of the batch
             $idsByType = [];
@@ -233,9 +233,9 @@ class PageCacheTask extends BaseJob implements RetryableJobInterface
      */
     private function processPages(Client $client, array $rows, $queue): void
     {
-        $settings = PageCache::$plugin->settings;
-        $pageCacheService = PageCache::$plugin->pageCacheService;
-        $deleteService = PageCache::$plugin->deleteCacheService;
+        $settings = HOMMPageCache::$plugin->settings;
+        $pageCacheService = HOMMPageCache::$plugin->pageCacheService;
+        $deleteService = HOMMPageCache::$plugin->deleteCacheService;
         $sites = Craft::$app->getSites();
 
         $total = $this->processed + count($rows) + (int) PageCacheQueueRecord::find()->where(['check' => false, 'claimed' => false])->count();
@@ -277,7 +277,7 @@ class PageCacheTask extends BaseJob implements RetryableJobInterface
             },
             'rejected' => function ($reason, $index) use ($urls, $pages, $queue, $total, $deleteService) {
                 $message = $reason instanceof \Throwable ? $reason->getMessage() : (string) $reason;
-                Craft::warning("Page Cache could not generate \"{$urls[$index]}\": {$message}", 'pagecache');
+                Craft::warning("Page Cache could not generate \"{$urls[$index]}\": {$message}", 'hommpagecache');
 
                 // Don't keep serving an outdated page (refresh mode "keep until generated again")
                 $deleteService->deleteUrl($pages[$index]['siteId'], $pages[$index]['url']);
@@ -326,6 +326,6 @@ class PageCacheTask extends BaseJob implements RetryableJobInterface
      */
     protected function defaultDescription(): string
     {
-        return Craft::t('pagecache', 'Process page cache');
+        return Craft::t('hommpagecache', 'Process page cache');
     }
 }

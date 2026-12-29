@@ -1,17 +1,17 @@
 <?php
 
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\services;
+namespace homm\hommpagecache\services;
 
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\HOMMPageCache;
 
 use Craft;
 use craft\base\Element;
@@ -26,13 +26,13 @@ use craft\queue\Queue as CraftQueue;
 use GuzzleHttp\Client;
 use RecursiveIteratorIterator;
 use RecursiveDirectoryIterator;
-use suhype\pagecache\db\Table;
-use suhype\pagecache\jobs\PageCacheTask;
-use suhype\pagecache\records\PageCacheRecord;
+use homm\hommpagecache\db\Table;
+use homm\hommpagecache\jobs\PageCacheTask;
+use homm\hommpagecache\records\PageCacheRecord;
 
 /**
  * @author    Benjamin Ammann
- * @package   PageCache
+ * @package   HOMMPageCache
  * @since     0.0.1
  */
 class PageCacheService extends Component
@@ -59,13 +59,13 @@ class PageCacheService extends Component
 
     public function __construct()
     {
-        $this->enabled = PageCache::$plugin->settings->enabled;
-        $this->gzip = PageCache::$plugin->settings->gzip;
-        $this->brotli = PageCache::$plugin->settings->brotli && function_exists('brotli_compress');
-        $this->cacheQueryStrings = PageCache::$plugin->settings->cacheQueryStrings;
-        $this->excludedUrls = PageCache::$plugin->settings->excludedUrls;
-        $this->includedUrls = PageCache::$plugin->settings->includedUrls;
-        $this->cacheFolderPath = rtrim(Craft::getAlias(PageCache::$plugin->settings->cacheFolderPath), '/');
+        $this->enabled = HOMMPageCache::$plugin->settings->enabled;
+        $this->gzip = HOMMPageCache::$plugin->settings->gzip;
+        $this->brotli = HOMMPageCache::$plugin->settings->brotli && function_exists('brotli_compress');
+        $this->cacheQueryStrings = HOMMPageCache::$plugin->settings->cacheQueryStrings;
+        $this->excludedUrls = HOMMPageCache::$plugin->settings->excludedUrls;
+        $this->includedUrls = HOMMPageCache::$plugin->settings->includedUrls;
+        $this->cacheFolderPath = rtrim(Craft::getAlias(HOMMPageCache::$plugin->settings->cacheFolderPath), '/');
     }
 
     // Protected Properties
@@ -173,7 +173,7 @@ class PageCacheService extends Component
     {
         // Also matches JSON encoded URLs ("assets\/generate-transform")
         if (str_contains($html, 'assets/generate-transform') || str_contains($html, 'assets\/generate-transform')) {
-            PageCache::$plugin->diagnosticsService->addNotice(DiagnosticsService::NOTICE_TRANSFORMS);
+            HOMMPageCache::$plugin->diagnosticsService->addNotice(DiagnosticsService::NOTICE_TRANSFORMS);
             return false;
         }
 
@@ -184,12 +184,12 @@ class PageCacheService extends Component
         // A static CSRF token belongs to the visitor who rendered the page, every other visitor's
         // form submission would fail. Use {{ csrfInput({ async: true }) }} instead.
         if ($this->containsStaticCsrfToken($html)) {
-            $url = PageCache::$plugin->diagnosticsService->currentUrl();
+            $url = HOMMPageCache::$plugin->diagnosticsService->currentUrl();
             Craft::warning(
                 "Page Cache did not cache \"{$url}\", it uses a CSRF token. Use `csrfInput({ async: true })`.",
                 __METHOD__
             );
-            PageCache::$plugin->diagnosticsService->addNotice(DiagnosticsService::NOTICE_CSRF, $url);
+            HOMMPageCache::$plugin->diagnosticsService->addNotice(DiagnosticsService::NOTICE_CSRF, $url);
 
             return false;
         }
@@ -582,7 +582,7 @@ class PageCacheService extends Component
      */
     public function createGenerateClient(): Client
     {
-        $settings = PageCache::$plugin->settings;
+        $settings = HOMMPageCache::$plugin->settings;
 
         $config = [
             'timeout' => $settings->generateTimeout,
@@ -743,7 +743,7 @@ class PageCacheService extends Component
         $contentType = strtolower(trim(explode(';', (string) ($contentType ?? 'text/html'))[0]));
 
         // Cache-Control is intentionally ignored: it controls browsers and proxies,
-        // not the page cache. Use {% do craft.pagecache.exclude() %} to exclude a page.
+        // not the page cache. Use {% do craft.hommpagecache.exclude() %} to exclude a page.
         return $contentType === 'text/html';
     }
 
@@ -859,7 +859,7 @@ class PageCacheService extends Component
         }
 
         // Dependency tracking knows every page that shows the element, also through relations
-        if (PageCache::$plugin->settings->trackDependencies) {
+        if (HOMMPageCache::$plugin->settings->trackDependencies) {
             return $entries;
         }
 

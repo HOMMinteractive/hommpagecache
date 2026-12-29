@@ -1,14 +1,14 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\variables;
+namespace homm\hommpagecache\variables;
 
 use Craft;
 use craft\web\View;
@@ -21,7 +21,7 @@ class PageCacheVariable
     {
         if ((float) Craft::$app->version >= 5) {
             Craft::$app->deprecator->log(
-                'pagecache.csrfInput',
+                'hommpagecache.csrfInput',
                 'The method `csrfInput()` is deprecated. Use the build-in async `csrfInput({ async: true })` instead.'
             );
         }

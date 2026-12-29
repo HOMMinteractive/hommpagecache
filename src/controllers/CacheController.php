@@ -1,11 +1,11 @@
 <?php
 
-namespace suhype\pagecache\controllers;
+namespace homm\hommpagecache\controllers;
 
 use Craft;
 use craft\base\ElementInterface;
 use craft\web\Controller;
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\HOMMPageCache;
 use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\Response;
@@ -30,23 +30,23 @@ class CacheController extends Controller
     }
 
     /**
-     * pagecache/cache/refresh action
+     * hommpagecache/cache/refresh action
      */
     public function actionRefresh(): Response
     {
-        PageCache::$plugin->refreshCacheService->refreshForElements($this->getElement());
+        HOMMPageCache::$plugin->refreshCacheService->refreshForElements($this->getElement());
 
-        return $this->asSuccess(Craft::t('pagecache', 'The page cache will be refreshed.'));
+        return $this->asSuccess(Craft::t('hommpagecache', 'The page cache will be refreshed.'));
     }
 
     /**
-     * pagecache/cache/delete action
+     * hommpagecache/cache/delete action
      */
     public function actionDelete(): Response
     {
-        PageCache::$plugin->deleteCacheService->deleteForElementWithQuery($this->getElement());
+        HOMMPageCache::$plugin->deleteCacheService->deleteForElementWithQuery($this->getElement());
 
-        return $this->asSuccess(Craft::t('pagecache', 'The page cache has been deleted.'), [
+        return $this->asSuccess(Craft::t('hommpagecache', 'The page cache has been deleted.'), [
             'isCached' => false,
         ]);
     }

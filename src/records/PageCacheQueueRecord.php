@@ -1,20 +1,20 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\records;
+namespace homm\hommpagecache\records;
 
 use craft\db\ActiveRecord;
 
 /**
  * @author    Benjamin Ammann
- * @package   PageCache
+ * @package   HOMMPageCache
  * @since     1.2.0
  *
  * @property  int $id
@@ -35,6 +35,6 @@ class PageCacheQueueRecord extends ActiveRecord
      */
     public static function tableName()
     {
-        return '{{%pagecache_pagecachequeuerecord}}';
+        return '{{%hommpagecache_queue}}';
     }
 }

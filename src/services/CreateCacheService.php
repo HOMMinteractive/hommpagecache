@@ -1,26 +1,26 @@
 <?php
 
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\services;
+namespace homm\hommpagecache\services;
 
 use Craft;
 use craft\base\Element;
 use craft\elements\Entry;
 use GuzzleHttp\Pool;
-use suhype\pagecache\PageCache;
-use suhype\pagecache\records\PageCacheRecord;
+use homm\hommpagecache\HOMMPageCache;
+use homm\hommpagecache\records\PageCacheRecord;
 
 /**
  * @author    Benjamin Ammann
- * @package   PageCache
+ * @package   HOMMPageCache
  * @since     0.0.1
  */
 class CreateCacheService extends PageCacheService
@@ -44,7 +44,7 @@ class CreateCacheService extends PageCacheService
         @unlink($tmpPath);
 
         Craft::error(
-            Craft::t('pagecache', 'Page Cache could not be written to "{path}"', ['path' => $path]),
+            Craft::t('hommpagecache', 'Page Cache could not be written to "{path}"', ['path' => $path]),
             __METHOD__
         );
 
@@ -64,7 +64,7 @@ class CreateCacheService extends PageCacheService
         $dir = dirname($path);
         if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
             Craft::error(
-                Craft::t('pagecache', 'Page Cache could not be written to "{path}"', ['path' => $path]),
+                Craft::t('hommpagecache', 'Page Cache could not be written to "{path}"', ['path' => $path]),
                 __METHOD__
             );
 
@@ -150,13 +150,13 @@ class CreateCacheService extends PageCacheService
         };
 
         $pool = new Pool($client, $generators(), [
-            'concurrency' => max(1, PageCache::$plugin->settings->generateConcurrency),
+            'concurrency' => max(1, HOMMPageCache::$plugin->settings->generateConcurrency),
             'fulfilled' => function ($response, $index) use ($keys, &$result) {
                 $result['generated'][] = $keys[$index];
             },
             'rejected' => function ($reason, $index) use ($keys, &$result) {
                 $message = $reason instanceof \Throwable ? $reason->getMessage() : (string) $reason;
-                Craft::warning("Page Cache could not generate \"{$keys[$index]}\": {$message}", 'pagecache');
+                Craft::warning("Page Cache could not generate \"{$keys[$index]}\": {$message}", 'hommpagecache');
                 $result['failed'][] = $keys[$index];
             },
         ]);
@@ -203,7 +203,7 @@ class CreateCacheService extends PageCacheService
             // Only touch the file system and database if there is something to remove
             // (e.g. the page got excluded), not on every request of an uncached page
             if ($this->pageCacheFileExists($element, $query)) {
-                PageCache::$plugin->deleteCacheService->deleteForElement($element, $query);
+                HOMMPageCache::$plugin->deleteCacheService->deleteForElement($element, $query);
             }
 
             return false;
@@ -226,7 +226,7 @@ class CreateCacheService extends PageCacheService
             return false;
         }
 
-        PageCache::$plugin->trackingService->save((int) $pageCacheRecord->id);
+        HOMMPageCache::$plugin->trackingService->save((int) $pageCacheRecord->id);
 
         return true;
     }

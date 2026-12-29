@@ -1,12 +1,12 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
- * @link      https://github.com/ammannbe/craft-pagecache
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive/hommpagecache
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\mcp;
+namespace homm\hommpagecache\mcp;
 
 use Craft;
 use craft\base\Element;
@@ -15,7 +15,7 @@ use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\HOMMPageCache;
 
 /**
  * Page Cache tools for Craft's MCP server (Craft 5.12+). Same permission as the Page Cache utility.
@@ -28,14 +28,14 @@ class PageCacheCapabilities
      * @return array<string, mixed>
      */
     #[McpTool(
-        name: 'pagecache_status',
+        name: 'hommpagecache_status',
         description: 'Page Cache overview: settings (enabled, refresh mode, dependency tracking), cached pages per site, pages waiting in the queue, tracked elements and queries, and notices with improvement suggestions.',
         annotations: new ToolAnnotations(readOnlyHint: true),
     )]
-    #[RequiresPermission('utility:pagecache')]
+    #[RequiresPermission('utility:hommpagecache')]
     public function status(): array
     {
-        $plugin = PageCache::$plugin;
+        $plugin = HOMMPageCache::$plugin;
         $settings = $plugin->settings;
 
         return [
@@ -56,15 +56,15 @@ class PageCacheCapabilities
      * @return array{cached: bool, cachedAt: string|null, queued: bool}
      */
     #[McpTool(
-        name: 'pagecache_page_status',
+        name: 'hommpagecache_page_status',
         description: 'Whether the page of an element (e.g. an entry) is cached, since when, and whether it waits in the queue.',
         annotations: new ToolAnnotations(readOnlyHint: true),
     )]
-    #[RequiresPermission('utility:pagecache')]
+    #[RequiresPermission('utility:hommpagecache')]
     public function pageStatus(int $elementId, ?int $siteId = null): array
     {
         $element = $this->element($elementId, $siteId);
-        $service = PageCache::$plugin->pageCacheService;
+        $service = HOMMPageCache::$plugin->pageCacheService;
 
         return [
             'cached' => (bool) $service->isCached($element),
@@ -80,18 +80,18 @@ class PageCacheCapabilities
      * @return array{refreshed: string}
      */
     #[McpTool(
-        name: 'pagecache_refresh',
+        name: 'hommpagecache_refresh',
         description: 'Refreshes cached pages depending on the refresh mode (clear right away and/or regenerate in the queue). Pass full URLs, element IDs or tags; with none of them, all cached pages (optionally of one site) are refreshed.',
         annotations: new ToolAnnotations(idempotentHint: true),
     )]
-    #[RequiresPermission('utility:pagecache')]
+    #[RequiresPermission('utility:hommpagecache')]
     public function refresh(
         #[Schema(items: ['type' => 'string'])] ?array $urls = null,
         #[Schema(items: ['type' => 'integer'])] ?array $elementIds = null,
         #[Schema(items: ['type' => 'string'])] ?array $tags = null,
         ?int $siteId = null,
     ): array {
-        $refresh = PageCache::$plugin->refreshCacheService;
+        $refresh = HOMMPageCache::$plugin->refreshCacheService;
 
         if (!empty($urls)) {
             $count = $refresh->refreshUrls($urls);
@@ -114,14 +114,14 @@ class PageCacheCapabilities
      * @return array{deleted: string}
      */
     #[McpTool(
-        name: 'pagecache_clear',
+        name: 'hommpagecache_clear',
         description: 'Deletes cached pages right away: all pages, the pages of one site, or the pages with one of the given tags. Visitors get the live pages until they are cached again.',
         annotations: new ToolAnnotations(destructiveHint: true, idempotentHint: true),
     )]
-    #[RequiresPermission('utility:pagecache')]
+    #[RequiresPermission('utility:hommpagecache')]
     public function clear(#[Schema(items: ['type' => 'string'])] ?array $tags = null, ?int $siteId = null): array
     {
-        PageCache::$plugin->deleteCacheService->delete($siteId, $tags ?: null);
+        HOMMPageCache::$plugin->deleteCacheService->delete($siteId, $tags ?: null);
 
         return ['deleted' => !empty($tags) ? 'pages tagged ' . implode(', ', $tags) : ($siteId ? "all pages of site {$siteId}" : 'all pages')];
     }
@@ -130,14 +130,14 @@ class PageCacheCapabilities
      * @return array{queued: bool}
      */
     #[McpTool(
-        name: 'pagecache_warm',
+        name: 'hommpagecache_warm',
         description: 'Caches every entry page with a URL in the queue (also pages nobody visited yet). Existing caches stay until they are replaced.',
         annotations: new ToolAnnotations(idempotentHint: true),
     )]
-    #[RequiresPermission('utility:pagecache')]
+    #[RequiresPermission('utility:hommpagecache')]
     public function warm(?int $siteId = null): array
     {
-        PageCache::$plugin->createCacheService->create($siteId);
+        HOMMPageCache::$plugin->createCacheService->create($siteId);
 
         return ['queued' => true];
     }

@@ -1,16 +1,16 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\utilities;
+namespace homm\hommpagecache\utilities;
 
 use Craft;
 use craft\base\Utility;
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\HOMMPageCache;
 
 /**
  * Page Cache utility: overview, notices and actions for the whole cache
@@ -21,23 +21,23 @@ class PageCacheUtility extends Utility
 {
     public static function displayName(): string
     {
-        return Craft::t('pagecache', 'Page Cache');
+        return Craft::t('hommpagecache', 'Page Cache');
     }
 
     public static function id(): string
     {
-        return 'pagecache';
+        return 'hommpagecache';
     }
 
     public static function icon(): ?string
     {
-        return Craft::getAlias('@suhype/pagecache/icon-mask.svg');
+        return Craft::getAlias('@homm/hommpagecache/icon-mask.svg');
     }
 
     public static function badgeCount(): int
     {
         try {
-            return PageCache::$plugin->diagnosticsService->getWarningCount();
+            return HOMMPageCache::$plugin->diagnosticsService->getWarningCount();
         } catch (\Throwable $e) {
             return 0;
         }
@@ -45,7 +45,7 @@ class PageCacheUtility extends Utility
 
     public static function contentHtml(): string
     {
-        return Craft::$app->getView()->renderTemplate('pagecache/_utility/index', self::templateVariables());
+        return Craft::$app->getView()->renderTemplate('hommpagecache/_utility/index', self::templateVariables());
     }
 
     /**
@@ -53,20 +53,20 @@ class PageCacheUtility extends Utility
      */
     public static function templateVariables(): array
     {
-        $plugin = PageCache::$plugin;
+        $plugin = HOMMPageCache::$plugin;
 
         // Scan first, so the notice about template optimizations includes the scan result
         $findings = $plugin->templateAuditService->getFindings();
 
         $warnings = count(array_filter($findings, fn($finding) => $finding['level'] === 'warning'));
-        $label = Craft::t('pagecache', 'Template optimizations');
+        $label = Craft::t('hommpagecache', 'Template optimizations');
         if (!empty($findings)) {
             $label .= ' (' . count($findings) . ')';
         }
 
         return [
             'pagecacheTabs' => [
-                'pagecache-overview' => ['label' => Craft::t('pagecache', 'Overview'), 'url' => '#pagecache-overview'],
+                'pagecache-overview' => ['label' => Craft::t('hommpagecache', 'Overview'), 'url' => '#pagecache-overview'],
                 'pagecache-templates' => ['label' => $label, 'url' => '#pagecache-templates', 'class' => $warnings ? ['error'] : []],
             ],
             'findings' => $findings,

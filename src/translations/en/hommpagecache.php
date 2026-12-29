@@ -1,16 +1,16 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
 /**
  * @author    Benjamin Ammann
- * @package   PageCache
+ * @package   HOMMPageCache
  * @since     0.0.1
  */
 return [
@@ -73,11 +73,11 @@ return [
     'One full URL per line.' => 'One full URL per line.',
     'Refresh pages' => 'Refresh pages',
     'Refresh pages by tag' => 'Refresh pages by tag',
-    'Comma separated, see `craft.pagecache.tags()` in the README.' => 'Comma separated, see `craft.pagecache.tags()` in the README.',
+    'Comma separated, see `craft.hommpagecache.tags()` in the README.' => 'Comma separated, see `craft.hommpagecache.tags()` in the README.',
     'Caching is disabled, pages are neither cached nor served from the cache.' => 'Caching is disabled, pages are neither cached nor served from the cache.',
     'These pages are not cached, because they use a CSRF token while rendering. Use `{{ csrfInput({ async: true }) }}` instead of `{{ csrfInput() }}` or `craft.app.request.csrfToken`.' => 'These pages are not cached, because they use a CSRF token while rendering. Use `{{ csrfInput({ async: true }) }}` instead of `{{ csrfInput() }}` or `craft.app.request.csrfToken`.',
     'Pages have been waiting in the queue for more than 15 minutes. Make sure the Craft queue is running (e.g. a `craft queue/listen` worker or `runQueueAutomatically`).' => 'Pages have been waiting in the queue for more than 15 minutes. Make sure the Craft queue is running (e.g. a `craft queue/listen` worker or `runQueueAutomatically`).',
-    'There are entries with a future post or expiry date, but they were not checked recently. Run `craft pagecache/cache/refresh-expired` with a cron job (e.g. every 5 minutes) on sites with little traffic.' => 'There are entries with a future post or expiry date, but they were not checked recently. Run `craft pagecache/cache/refresh-expired` with a cron job (e.g. every 5 minutes) on sites with little traffic.',
+    'There are entries with a future post or expiry date, but they were not checked recently. Run `craft hommpagecache/cache/refresh-expired` with a cron job (e.g. every 5 minutes) on sites with little traffic.' => 'There are entries with a future post or expiry date, but they were not checked recently. Run `craft hommpagecache/cache/refresh-expired` with a cron job (e.g. every 5 minutes) on sites with little traffic.',
     'Brotli compression is enabled, but the PHP brotli extension is not installed.' => 'Brotli compression is enabled, but the PHP brotli extension is not installed.',
     'Pages with query strings are cached without excluded URL’s. Every new query string (e.g. tracking parameters) creates a new cache file.' => 'Pages with query strings are cached without excluded URL’s. Every new query string (e.g. tracking parameters) creates a new cache file.',
     'Dependency tracking is disabled, pages like listings or navigations are not refreshed when an entry they show is saved.' => 'Dependency tracking is disabled, pages like listings or navigations are not refreshed when an entry they show is saved.',
@@ -86,7 +86,7 @@ return [
     'General' => 'General',
     'Pages' => 'Pages',
     'Cache files' => 'Cache files',
-    'Set with `{key}` in `config/pagecache.php`, it can’t be changed here.' => 'Set with `{key}` in `config/pagecache.php`, it can’t be changed here.',
+    'Set with `{key}` in `config/hommpagecache.php`, it can’t be changed here.' => 'Set with `{key}` in `config/hommpagecache.php`, it can’t be changed here.',
     'Never cached. Regular expressions are possible, `#` is the delimiter (e.g. `^news/archive`).' => 'Never cached. Regular expressions are possible, `#` is the delimiter (e.g. `^news/archive`).',
     'Always cached, even with a query string. Overrides the excluded URL\'s.' => 'Always cached, even with a query string. Overrides the excluded URL\'s.',
     'Must be a dedicated folder, the rewrite rules expect `@webroot/pagecache`.' => 'Must be a dedicated folder, the rewrite rules expect `@webroot/pagecache`.',
@@ -116,7 +116,7 @@ return [
     'Use `{{ csrfInput({ async: true }) }}` (or `asyncCsrfInputs` in the general config). For JavaScript, fetch the token from `/actions/users/session-info` instead of `craft.app.request.csrfToken`.' => 'Use `{{ csrfInput({ async: true }) }}` (or `asyncCsrfInputs` in the general config). For JavaScript, fetch the token from `/actions/users/session-info` instead of `craft.app.request.csrfToken`.',
     '`{% cache %}` tag' => '`{% cache %}` tag',
     'Content from Craft’s template cache runs no element queries, so dependency tracking doesn’t see it. Pages showing it may not be refreshed when its entries change. The page cache makes the template cache unnecessary.' => 'Content from Craft’s template cache runs no element queries, so dependency tracking doesn’t see it. Pages showing it may not be refreshed when its entries change. The page cache makes the template cache unnecessary.',
-    'Remove the `{% cache %}` tags on pages that are cached by the page cache, or refresh those pages by tag (`craft.pagecache.tags()`).' => 'Remove the `{% cache %}` tags on pages that are cached by the page cache, or refresh those pages by tag (`craft.pagecache.tags()`).',
+    'Remove the `{% cache %}` tags on pages that are cached by the page cache, or refresh those pages by tag (`craft.hommpagecache.tags()`).' => 'Remove the `{% cache %}` tags on pages that are cached by the page cache, or refresh those pages by tag (`craft.hommpagecache.tags()`).',
     'Random content' => 'Random content',
     'Random order or random values are frozen in the cached page: every visitor gets the same “random” result until the page is refreshed.' => 'Random order or random values are frozen in the cached page: every visitor gets the same “random” result until the page is refreshed.',
     'Output all candidates and pick or shuffle them with JavaScript in the browser, or accept that the result only changes when the page is refreshed.' => 'Output all candidates and pick or shuffle them with JavaScript in the browser, or accept that the result only changes when the page is refreshed.',
@@ -128,7 +128,7 @@ return [
     'Nothing to fix. For many visits on further pages, consider “load more” with JavaScript, or enable caching of query strings with included URL’s for `?page=`.' => 'Nothing to fix. For many visits on further pages, consider “load more” with JavaScript, or enable caching of query strings with included URL’s for `?page=`.',
     '`Cache-Control` header' => '`Cache-Control` header',
     'The header only controls browsers and proxies, the page is still cached. Cached pages are served without the headers of the template.' => 'The header only controls browsers and proxies, the page is still cached. Cached pages are served without the headers of the template.',
-    'Use `{% do craft.pagecache.exclude() %}` to exclude a page from the page cache. Set browser cache headers for cached pages in the web server configuration.' => 'Use `{% do craft.pagecache.exclude() %}` to exclude a page from the page cache. Set browser cache headers for cached pages in the web server configuration.',
+    'Use `{% do craft.hommpagecache.exclude() %}` to exclude a page from the page cache. Set browser cache headers for cached pages in the web server configuration.' => 'Use `{% do craft.hommpagecache.exclude() %}` to exclude a page from the page cache. Set browser cache headers for cached pages in the web server configuration.',
     'Image transforms not generated yet' => 'Image transforms not generated yet',
     'These pages contained image transform URLs which were not generated yet, so they were not cached.' => 'These pages contained image transform URLs which were not generated yet, so they were not cached.',
     'Set `generateTransformsBeforePageLoad` to `true` in `config/general.php`, so transforms are generated while rendering, and make sure the queue is running.' => 'Set `generateTransformsBeforePageLoad` to `true` in `config/general.php`, so transforms are generated while rendering, and make sure the queue is running.',

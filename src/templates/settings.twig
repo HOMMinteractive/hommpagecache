@@ -1,11 +1,11 @@
-{# @var settings \suhype\pagecache\models\Settings #}
+{# @var settings \homm\hommpagecache\models\Settings #}
 {#
 /**
  * Page Cache plugin for Craft CMS
  *
- * Settings, grouped in tabs (see _settings/page.twig). Settings from config/pagecache.php are locked.
+ * Settings, grouped in tabs (see _settings/page.twig). Settings from config/hommpagecache.php are locked.
  *
- * @link      https://github.com/ammannbe/craft-pagecache
+ * @link      https://github.com/HOMMinteractive/hommpagecache
  */
 #}
 
@@ -13,21 +13,21 @@
 
 {% set overrides = overrides ?? [] %}
 
-{# Settings from config/pagecache.php are locked #}
+{# Settings from config/hommpagecache.php are locked #}
 {% macro field(key, input, config, overrides) %}
     {{ craft.cp.field(input, config|merge({
         id: key,
         name: key,
-        warning: key in overrides ? 'Set with `{key}` in `config/pagecache.php`, it can’t be changed here.'|t('pagecache', { key: key }) : null,
+        warning: key in overrides ? 'Set with `{key}` in `config/hommpagecache.php`, it can’t be changed here.'|t('hommpagecache', { key: key }) : null,
     }))|raw }}
 {% endmacro %}
 
-{% set siteOptions = [{ value: '', label: 'All sites'|t('pagecache') }]
+{% set siteOptions = [{ value: '', label: 'All sites'|t('hommpagecache') }]
     |merge(craft.app.sites.getAllSites()|map(site => { value: site.id, label: site.name })) %}
 
 {# Same layout as the info of the utility actions: mode in bold, one paragraph each #}
 {% set refreshModeInfo = ['clearAndGenerate', 'expireAndGenerate', 'clear']
-    |map(mode => '<strong>' ~ ('refreshMode.' ~ mode)|t('pagecache')|e ~ ':</strong> ' ~ ('refreshMode.' ~ mode ~ '.info')|t('pagecache')|e)
+    |map(mode => '<strong>' ~ ('refreshMode.' ~ mode)|t('hommpagecache')|e ~ ':</strong> ' ~ ('refreshMode.' ~ mode ~ '.info')|t('hommpagecache')|e)
     |join('<br><br>') %}
 
 {# General #}
@@ -38,22 +38,22 @@
         on: settings.enabled,
         disabled: 'enabled' in overrides,
     }), {
-        label: 'Enabled caching'|t('pagecache'),
+        label: 'Enabled caching'|t('hommpagecache'),
     }, overrides) }}
 
     {{ _self.field('refreshMode', forms.select({
         id: 'refreshMode',
         name: 'refreshMode',
         options: [
-            { value: 'clearAndGenerate', label: 'refreshMode.clearAndGenerate'|t('pagecache') },
-            { value: 'expireAndGenerate', label: 'refreshMode.expireAndGenerate'|t('pagecache') },
-            { value: 'clear', label: 'refreshMode.clear'|t('pagecache') },
+            { value: 'clearAndGenerate', label: 'refreshMode.clearAndGenerate'|t('hommpagecache') },
+            { value: 'expireAndGenerate', label: 'refreshMode.expireAndGenerate'|t('hommpagecache') },
+            { value: 'clear', label: 'refreshMode.clear'|t('hommpagecache') },
         ],
         value: settings.refreshMode,
         disabled: 'refreshMode' in overrides,
     }), {
-        label: ('Refresh mode'|t('pagecache')|e) ~ ' ' ~ tag('span', { class: 'info', html: refreshModeInfo }),
-        instructions: 'What happens with the cache of a page when its content changes.'|t('pagecache'),
+        label: ('Refresh mode'|t('hommpagecache')|e) ~ ' ' ~ tag('span', { class: 'info', html: refreshModeInfo }),
+        instructions: 'What happens with the cache of a page when its content changes.'|t('hommpagecache'),
     }, overrides) }}
 
     {{ _self.field('trackDependencies', forms.lightswitch({
@@ -62,8 +62,8 @@
         on: settings.trackDependencies,
         disabled: 'trackDependencies' in overrides,
     }), {
-        label: 'Track dependencies'|t('pagecache'),
-        instructions: 'Remember which entries, assets and element queries a page uses, so it is refreshed when one of them changes (e.g. a news listing when a news entry is saved).'|t('pagecache'),
+        label: 'Track dependencies'|t('hommpagecache'),
+        instructions: 'Remember which entries, assets and element queries a page uses, so it is refreshed when one of them changes (e.g. a news listing when a news entry is saved).'|t('hommpagecache'),
     }, overrides) }}
 
     {% set globalSaveAction = settings.globalSaveAction == 'recreate' ? 'refresh' : settings.globalSaveAction %}
@@ -71,13 +71,13 @@
         id: 'globalSaveAction',
         name: 'globalSaveAction',
         options: [
-            { value: 'refresh', label: 'Refresh cache'|t('pagecache') },
-            { value: 'delete', label: 'Delete cache'|t('pagecache') },
+            { value: 'refresh', label: 'Refresh cache'|t('hommpagecache') },
+            { value: 'delete', label: 'Delete cache'|t('hommpagecache') },
         ],
         value: globalSaveAction,
         disabled: 'globalSaveAction' in overrides,
     }), {
-        label: 'When globals are saved'|t('pagecache'),
+        label: 'When globals are saved'|t('hommpagecache'),
     }, overrides) }}
 
     {{ _self.field('showInCpNav', forms.lightswitch({
@@ -86,8 +86,8 @@
         on: settings.showInCpNav,
         disabled: 'showInCpNav' in overrides,
     }), {
-        label: 'Show in the main navigation'|t('pagecache'),
-        instructions: 'The Page Cache utility (Utilities → Page Cache) is also shown in the main navigation.'|t('pagecache'),
+        label: 'Show in the main navigation'|t('hommpagecache'),
+        instructions: 'The Page Cache utility (Utilities → Page Cache) is also shown in the main navigation.'|t('hommpagecache'),
     }, overrides) }}
 
     {{ _self.field('showRefreshInCpNav', forms.lightswitch({
@@ -96,8 +96,8 @@
         on: settings.showRefreshInCpNav,
         disabled: 'showRefreshInCpNav' in overrides,
     }), {
-        label: 'Show “Refresh cache” in the main navigation'|t('pagecache'),
-        instructions: 'Refreshes all cached pages with one click (e.g. in the refresh mode “Keep until generated again”).'|t('pagecache'),
+        label: 'Show “Refresh cache” in the main navigation'|t('hommpagecache'),
+        instructions: 'Refreshes all cached pages with one click (e.g. in the refresh mode “Keep until generated again”).'|t('hommpagecache'),
     }, overrides) }}
 </div>
 
@@ -109,19 +109,19 @@
         on: settings.cacheQueryStrings,
         disabled: 'cacheQueryStrings' in overrides,
     }), {
-        label: 'Cache pages with query strings'|t('pagecache'),
-        instructions: "Every query string creates its own cache file. Included URL's are always cached."|t('pagecache'),
+        label: 'Cache pages with query strings'|t('hommpagecache'),
+        instructions: "Every query string creates its own cache file. Included URL's are always cached."|t('hommpagecache'),
     }, overrides) }}
 
     {% for key in ['excludedUrls', 'includedUrls'] %}
-        {% set label = key == 'excludedUrls' ? "Excluded URL's"|t('pagecache') : "Included URL's"|t('pagecache') %}
+        {% set label = key == 'excludedUrls' ? "Excluded URL's"|t('hommpagecache') : "Included URL's"|t('hommpagecache') %}
         {# Locked and empty: say so, a static table without rows shows nothing #}
-        {{ _self.field(key, key in overrides and attribute(settings, key) is empty ? tag('p', { class: 'light', text: 'No URL’s set.'|t('pagecache') }) : forms.editableTable({
+        {{ _self.field(key, key in overrides and attribute(settings, key) is empty ? tag('p', { class: 'light', text: 'No URL’s set.'|t('hommpagecache') }) : forms.editableTable({
             id: key,
             name: key,
             cols: {
                 siteId: {
-                    heading: 'Site'|t('pagecache'),
+                    heading: 'Site'|t('hommpagecache'),
                     type: 'select',
                     options: siteOptions,
                     thin: true,
@@ -140,8 +140,8 @@
         }), {
             label: label,
             instructions: key == 'excludedUrls'
-                ? 'Never cached. Regular expressions are possible, `#` is the delimiter (e.g. `^news/archive`).'|t('pagecache')
-                : "Always cached, even with a query string. Overrides the excluded URL's."|t('pagecache'),
+                ? 'Never cached. Regular expressions are possible, `#` is the delimiter (e.g. `^news/archive`).'|t('hommpagecache')
+                : "Always cached, even with a query string. Overrides the excluded URL's."|t('hommpagecache'),
         }, overrides) }}
     {% endfor %}
 </div>
@@ -156,8 +156,8 @@
         suggestAliases: true,
         disabled: 'cacheFolderPath' in overrides,
     }), {
-        label: 'Cache folder path'|t('pagecache'),
-        instructions: 'Must be a dedicated folder, the rewrite rules expect `@webroot/pagecache`.'|t('pagecache'),
+        label: 'Cache folder path'|t('hommpagecache'),
+        instructions: 'Must be a dedicated folder, the rewrite rules expect `@webroot/pagecache`.'|t('hommpagecache'),
         required: true,
     }, overrides) }}
 
@@ -167,8 +167,8 @@
         on: settings.gzip,
         disabled: 'gzip' in overrides,
     }), {
-        label: 'Enable gzip compression'|t('pagecache'),
-        instructions: 'Also stores a `.gz` file, which the rewrite rules can serve.'|t('pagecache'),
+        label: 'Enable gzip compression'|t('hommpagecache'),
+        instructions: 'Also stores a `.gz` file, which the rewrite rules can serve.'|t('hommpagecache'),
     }, overrides) }}
 
     {{ _self.field('brotli', forms.lightswitch({
@@ -177,8 +177,8 @@
         on: settings.brotli,
         disabled: 'brotli' in overrides,
     }), {
-        label: 'Enable brotli compression'|t('pagecache'),
-        instructions: 'Also stores a `.br` file. Requires the PHP brotli extension.'|t('pagecache'),
+        label: 'Enable brotli compression'|t('hommpagecache'),
+        instructions: 'Also stores a `.br` file. Requires the PHP brotli extension.'|t('hommpagecache'),
     }, overrides) }}
 </div>
 
@@ -193,8 +193,8 @@
         value: settings.generateConcurrency,
         disabled: 'generateConcurrency' in overrides,
     }), {
-        label: 'Concurrent requests'|t('pagecache'),
-        instructions: 'How many pages the queue job requests at the same time.'|t('pagecache'),
+        label: 'Concurrent requests'|t('hommpagecache'),
+        instructions: 'How many pages the queue job requests at the same time.'|t('hommpagecache'),
     }, overrides) }}
 
     {{ _self.field('generateTimeout', forms.text({
@@ -206,7 +206,7 @@
         value: settings.generateTimeout,
         disabled: 'generateTimeout' in overrides,
     }), {
-        label: 'Timeout per page (seconds)'|t('pagecache'),
+        label: 'Timeout per page (seconds)'|t('hommpagecache'),
     }, overrides) }}
 
     {{ _self.field('generateUsername', forms.autosuggest({
@@ -216,8 +216,8 @@
         suggestEnvVars: true,
         disabled: 'generateUsername' in overrides,
     }), {
-        label: 'Basic auth username'|t('pagecache'),
-        instructions: 'If the site is protected with basic auth (e.g. staging), the queue job needs it to request the pages.'|t('pagecache'),
+        label: 'Basic auth username'|t('hommpagecache'),
+        instructions: 'If the site is protected with basic auth (e.g. staging), the queue job needs it to request the pages.'|t('hommpagecache'),
     }, overrides) }}
 
     {{ _self.field('generatePassword', forms.autosuggest({
@@ -227,8 +227,8 @@
         suggestEnvVars: true,
         disabled: 'generatePassword' in overrides,
     }), {
-        label: 'Basic auth password'|t('pagecache'),
-        instructions: 'Use an environment variable (e.g. `$BASIC_AUTH_PASSWORD`), so the password is not stored in the project config.'|t('pagecache'),
+        label: 'Basic auth password'|t('hommpagecache'),
+        instructions: 'Use an environment variable (e.g. `$BASIC_AUTH_PASSWORD`), so the password is not stored in the project config.'|t('hommpagecache'),
         errors: settings.getErrors('generatePassword'),
     }, overrides) }}
 </div>

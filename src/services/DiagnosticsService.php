@@ -1,12 +1,12 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\services;
+namespace homm\hommpagecache\services;
 
 use Craft;
 use craft\base\Component;
@@ -16,8 +16,8 @@ use craft\helpers\DateTimeHelper;
 use craft\helpers\Db;
 use craft\helpers\Json;
 use craft\helpers\UrlHelper;
-use suhype\pagecache\db\Table;
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\db\Table;
+use homm\hommpagecache\HOMMPageCache;
 
 /**
  * Notices and improvement suggestions for the Page Cache utility
@@ -41,7 +41,7 @@ class DiagnosticsService extends Component
     private const BADGE_CACHE_KEY = 'pagecache:badge';
     private const DISMISSED_CACHE_KEY = 'pagecache:dismissedNotices';
 
-    public const README_URL = 'https://github.com/ammannbe/craft-pagecache/blob/main/README.md';
+    public const README_URL = 'https://github.com/HOMMinteractive/hommpagecache/blob/main/README.md';
     private const MAX_URLS = 20;
 
     /**
@@ -103,17 +103,17 @@ class DiagnosticsService extends Component
      */
     public function getNotices(bool $includeSlowChecks = true): array
     {
-        $settings = PageCache::$plugin->settings;
+        $settings = HOMMPageCache::$plugin->settings;
         // Settings tab panes are namespaced with "settings"
-        $settingsUrl = fn(string $tab) => UrlHelper::cpUrl('settings/plugins/pagecache') . "#settings-pagecache-{$tab}";
+        $settingsUrl = fn(string $tab) => UrlHelper::cpUrl('settings/plugins/hommpagecache') . "#settings-pagecache-{$tab}";
         $notices = [];
 
         if (!$settings->enabled) {
             $notices[] = [
                 'id' => 'disabled',
                 'level' => 'info',
-                'message' => Craft::t('pagecache', 'Caching is disabled, pages are neither cached nor served from the cache.'),
-                'link' => ['url' => $settingsUrl('general'), 'label' => Craft::t('pagecache', 'Settings')],
+                'message' => Craft::t('hommpagecache', 'Caching is disabled, pages are neither cached nor served from the cache.'),
+                'link' => ['url' => $settingsUrl('general'), 'label' => Craft::t('hommpagecache', 'Settings')],
             ];
 
             return $this->withoutDismissed($notices);
@@ -121,19 +121,19 @@ class DiagnosticsService extends Component
 
         $stored = Craft::$app->getCache()->get(self::NOTICES_CACHE_KEY) ?: [];
 
-        $optimizations = PageCache::$plugin->templateAuditService->getFindings(false);
+        $optimizations = HOMMPageCache::$plugin->templateAuditService->getFindings(false);
         if (!empty($optimizations)) {
             $warnings = count(array_filter($optimizations, fn($finding) => $finding['level'] === 'warning'));
             $notices[] = [
                 'id' => 'templates',
                 'level' => $warnings ? 'warning' : 'info',
-                'message' => Craft::t('pagecache', 'Template optimizations: {warnings, plural, =0{no problems} =1{# problem} other{# problems}} and {suggestions, plural, =1{# suggestion} other{# suggestions}}.', [
+                'message' => Craft::t('hommpagecache', 'Template optimizations: {warnings, plural, =0{no problems} =1{# problem} other{# problems}} and {suggestions, plural, =1{# suggestion} other{# suggestions}}.', [
                     'warnings' => $warnings,
                     'suggestions' => count($optimizations) - $warnings,
                 ]),
                 'keyData' => array_map(fn($finding) => $finding['key'], $optimizations),
                 'tab' => 'templates',
-                'link' => ['url' => '#templates', 'label' => Craft::t('pagecache', 'Show template optimizations')],
+                'link' => ['url' => '#templates', 'label' => Craft::t('hommpagecache', 'Show template optimizations')],
             ];
         }
 
@@ -142,16 +142,16 @@ class DiagnosticsService extends Component
             $notices[] = [
                 'id' => 'queue',
                 'level' => 'warning',
-                'message' => Craft::t('pagecache', 'Pages have been waiting in the queue for more than 15 minutes. Make sure the Craft queue is running (e.g. a `craft queue/listen` worker or `runQueueAutomatically`).'),
-                'link' => ['url' => 'https://craftcms.com/docs/5.x/system/queue.html', 'label' => Craft::t('pagecache', 'Craft documentation')],
+                'message' => Craft::t('hommpagecache', 'Pages have been waiting in the queue for more than 15 minutes. Make sure the Craft queue is running (e.g. a `craft queue/listen` worker or `runQueueAutomatically`).'),
+                'link' => ['url' => 'https://craftcms.com/docs/5.x/system/queue.html', 'label' => Craft::t('hommpagecache', 'Craft documentation')],
             ];
         }
 
-        if ($this->hasScheduledEntries() && !PageCache::$plugin->refreshCacheService->hasCheckedExpiredRecently()) {
+        if ($this->hasScheduledEntries() && !HOMMPageCache::$plugin->refreshCacheService->hasCheckedExpiredRecently()) {
             $notices[] = [
                 'id' => 'expired',
                 'level' => 'warning',
-                'message' => Craft::t('pagecache', 'There are entries with a future post or expiry date, but they were not checked recently. Run `craft pagecache/cache/refresh-expired` with a cron job (e.g. every 5 minutes) on sites with little traffic.'),
+                'message' => Craft::t('hommpagecache', 'There are entries with a future post or expiry date, but they were not checked recently. Run `craft hommpagecache/cache/refresh-expired` with a cron job (e.g. every 5 minutes) on sites with little traffic.'),
                 'link' => ['url' => self::README_URL . '#dependency-tracking', 'label' => 'README'],
             ];
         }
@@ -160,8 +160,8 @@ class DiagnosticsService extends Component
             $notices[] = [
                 'id' => 'brotli',
                 'level' => 'info',
-                'message' => Craft::t('pagecache', 'Brotli compression is enabled, but the PHP brotli extension is not installed.'),
-                'link' => ['url' => $settingsUrl('files'), 'label' => Craft::t('pagecache', 'Settings')],
+                'message' => Craft::t('hommpagecache', 'Brotli compression is enabled, but the PHP brotli extension is not installed.'),
+                'link' => ['url' => $settingsUrl('files'), 'label' => Craft::t('hommpagecache', 'Settings')],
             ];
         }
 
@@ -169,8 +169,8 @@ class DiagnosticsService extends Component
             $notices[] = [
                 'id' => 'queryStrings',
                 'level' => 'info',
-                'message' => Craft::t('pagecache', 'Pages with query strings are cached without excluded URL’s. Every new query string (e.g. tracking parameters) creates a new cache file.'),
-                'link' => ['url' => $settingsUrl('pages'), 'label' => Craft::t('pagecache', 'Settings')],
+                'message' => Craft::t('hommpagecache', 'Pages with query strings are cached without excluded URL’s. Every new query string (e.g. tracking parameters) creates a new cache file.'),
+                'link' => ['url' => $settingsUrl('pages'), 'label' => Craft::t('hommpagecache', 'Settings')],
             ];
         }
 
@@ -178,7 +178,7 @@ class DiagnosticsService extends Component
             $notices[] = [
                 'id' => 'tracking',
                 'level' => 'info',
-                'message' => Craft::t('pagecache', 'Dependency tracking is disabled, pages like listings or navigations are not refreshed when an entry they show is saved.'),
+                'message' => Craft::t('hommpagecache', 'Dependency tracking is disabled, pages like listings or navigations are not refreshed when an entry they show is saved.'),
                 'link' => ['url' => self::README_URL . '#dependency-tracking', 'label' => 'README'],
             ];
         }
@@ -187,7 +187,7 @@ class DiagnosticsService extends Component
             $notices[] = [
                 'id' => 'rewrite',
                 'level' => 'info',
-                'message' => Craft::t('pagecache', 'Cached pages are served by PHP. Add the rewrite rules for your web server to serve them without starting Craft.'),
+                'message' => Craft::t('hommpagecache', 'Cached pages are served by PHP. Add the rewrite rules for your web server to serve them without starting Craft.'),
                 'link' => ['url' => self::README_URL . '#add-rewrite-rules', 'label' => 'README'],
             ];
         }
@@ -246,7 +246,7 @@ class DiagnosticsService extends Component
             'sites' => $sites,
             'queued' => (int) (new Query())->from(Table::QUEUE)->where(['check' => false])->count(),
             'checks' => (int) (new Query())->from(Table::QUEUE)->where(['check' => true])->count(),
-            'tracking' => PageCache::$plugin->trackingService->getStats(),
+            'tracking' => HOMMPageCache::$plugin->trackingService->getStats(),
         ];
     }
 
@@ -283,7 +283,7 @@ class DiagnosticsService extends Component
             try {
                 $client = Craft::createGuzzleClient(['timeout' => 5, 'http_errors' => false]);
                 $options = [];
-                if ($auth = PageCache::$plugin->settings->getGenerateAuth()) {
+                if ($auth = HOMMPageCache::$plugin->settings->getGenerateAuth()) {
                     $options['auth'] = $auth;
                 }
 

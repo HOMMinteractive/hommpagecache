@@ -1,12 +1,12 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\services;
+namespace homm\hommpagecache\services;
 
 use Craft;
 use craft\base\Component;
@@ -22,8 +22,8 @@ use craft\helpers\Db;
 use craft\helpers\Json;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
-use suhype\pagecache\db\Table;
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\db\Table;
+use homm\hommpagecache\HOMMPageCache;
 use yii\base\Event;
 use yii\base\InvalidArgumentException;
 use yii\base\InvalidConfigException;
@@ -81,7 +81,7 @@ class TrackingService extends Component
      */
     public function start(): void
     {
-        if ($this->tracking || !PageCache::$plugin->settings->trackDependencies) {
+        if ($this->tracking || !HOMMPageCache::$plugin->settings->trackDependencies) {
             return;
         }
 
@@ -130,7 +130,7 @@ class TrackingService extends Component
             return;
         }
 
-        $diagnostics = PageCache::$plugin->diagnosticsService;
+        $diagnostics = HOMMPageCache::$plugin->diagnosticsService;
         if ($this->queryCount > DiagnosticsService::QUERY_COUNT_THRESHOLD) {
             $diagnostics->addNotice(DiagnosticsService::NOTICE_QUERIES, null, $this->queryCount);
         }

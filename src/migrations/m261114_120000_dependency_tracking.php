@@ -1,13 +1,13 @@
 <?php
 
-namespace suhype\pagecache\migrations;
+namespace homm\hommpagecache\migrations;
 
 use Craft;
 use craft\db\Migration;
 use craft\db\Query;
 use craft\helpers\Json;
-use suhype\pagecache\db\Table;
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\db\Table;
+use homm\hommpagecache\HOMMPageCache;
 
 /**
  * Queue rows with element references instead of serialized elements, dependency tracking tables
@@ -29,7 +29,7 @@ class m261114_120000_dependency_tracking extends Migration
      */
     private function regenerateCaches(): void
     {
-        $plugin = PageCache::$plugin;
+        $plugin = HOMMPageCache::$plugin;
         if (!$plugin || !$plugin->settings->enabled || !$plugin->settings->trackDependencies) {
             return;
         }

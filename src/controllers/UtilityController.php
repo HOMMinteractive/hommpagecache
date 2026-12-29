@@ -1,17 +1,17 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\controllers;
+namespace homm\hommpagecache\controllers;
 
 use Craft;
 use craft\web\Controller;
-use suhype\pagecache\PageCache;
-use suhype\pagecache\utilities\PageCacheUtility;
+use homm\hommpagecache\HOMMPageCache;
+use homm\hommpagecache\utilities\PageCacheUtility;
 use yii\web\Response;
 
 /**
@@ -43,7 +43,7 @@ class UtilityController extends Controller
      */
     public function actionIndex(): Response
     {
-        return $this->renderTemplate('pagecache/_page/index', PageCacheUtility::templateVariables());
+        return $this->renderTemplate('hommpagecache/_page/index', PageCacheUtility::templateVariables());
     }
 
     /**
@@ -51,7 +51,7 @@ class UtilityController extends Controller
      */
     public function actionStats(): Response
     {
-        return $this->asJson(PageCache::$plugin->diagnosticsService->getStats());
+        return $this->asJson(HOMMPageCache::$plugin->diagnosticsService->getStats());
     }
 
     /**
@@ -59,7 +59,7 @@ class UtilityController extends Controller
      */
     public function actionDismissNotice(): Response
     {
-        PageCache::$plugin->diagnosticsService->dismissNotice((string) $this->request->getRequiredBodyParam('key'));
+        HOMMPageCache::$plugin->diagnosticsService->dismissNotice((string) $this->request->getRequiredBodyParam('key'));
 
         return $this->asSuccess();
     }
@@ -69,9 +69,9 @@ class UtilityController extends Controller
      */
     public function actionClear(): Response
     {
-        PageCache::$plugin->deleteCacheService->delete($this->getSiteId());
+        HOMMPageCache::$plugin->deleteCacheService->delete($this->getSiteId());
 
-        return $this->asSuccess(Craft::t('pagecache', 'The page cache has been deleted.'));
+        return $this->asSuccess(Craft::t('hommpagecache', 'The page cache has been deleted.'));
     }
 
     /**
@@ -79,9 +79,9 @@ class UtilityController extends Controller
      */
     public function actionRefresh(): Response
     {
-        PageCache::$plugin->refreshCacheService->refresh($this->getSiteId(), $this->getTags());
+        HOMMPageCache::$plugin->refreshCacheService->refresh($this->getSiteId(), $this->getTags());
 
-        return $this->asSuccess(Craft::t('pagecache', 'The page cache will be refreshed.'));
+        return $this->asSuccess(Craft::t('hommpagecache', 'The page cache will be refreshed.'));
     }
 
     /**
@@ -89,9 +89,9 @@ class UtilityController extends Controller
      */
     public function actionWarm(): Response
     {
-        PageCache::$plugin->createCacheService->create($this->getSiteId());
+        HOMMPageCache::$plugin->createCacheService->create($this->getSiteId());
 
-        return $this->asSuccess(Craft::t('pagecache', 'All pages will be cached.'));
+        return $this->asSuccess(Craft::t('hommpagecache', 'All pages will be cached.'));
     }
 
     /**
@@ -100,9 +100,9 @@ class UtilityController extends Controller
     public function actionRefreshUrls(): Response
     {
         $urls = preg_split('/\R/', (string) $this->request->getBodyParam('urls', '')) ?: [];
-        $count = PageCache::$plugin->refreshCacheService->refreshUrls($urls);
+        $count = HOMMPageCache::$plugin->refreshCacheService->refreshUrls($urls);
 
-        return $this->asSuccess(Craft::t('pagecache', '{count, plural, =1{# page} other{# pages}} will be refreshed.', ['count' => $count]));
+        return $this->asSuccess(Craft::t('hommpagecache', '{count, plural, =1{# page} other{# pages}} will be refreshed.', ['count' => $count]));
     }
 
     /**
@@ -110,10 +110,10 @@ class UtilityController extends Controller
      */
     public function actionRescanTemplates(): Response
     {
-        PageCache::$plugin->templateAuditService->rescan();
-        PageCache::$plugin->diagnosticsService->clearNotices();
+        HOMMPageCache::$plugin->templateAuditService->rescan();
+        HOMMPageCache::$plugin->diagnosticsService->clearNotices();
 
-        return $this->asSuccess(Craft::t('pagecache', 'The templates will be checked again.'));
+        return $this->asSuccess(Craft::t('hommpagecache', 'The templates will be checked again.'));
     }
 
     /**
@@ -121,9 +121,9 @@ class UtilityController extends Controller
      */
     public function actionClearNotices(): Response
     {
-        PageCache::$plugin->diagnosticsService->clearNotices();
+        HOMMPageCache::$plugin->diagnosticsService->clearNotices();
 
-        return $this->asSuccess(Craft::t('pagecache', 'Notices cleared.'));
+        return $this->asSuccess(Craft::t('hommpagecache', 'Notices cleared.'));
     }
 
     private function getSiteId(): ?int

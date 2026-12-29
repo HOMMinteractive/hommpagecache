@@ -1,23 +1,23 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\migrations;
+namespace homm\hommpagecache\migrations;
 
 use Craft;
 use craft\db\Migration;
 use craft\db\Table as CraftTable;
-use suhype\pagecache\db\Table;
+use homm\hommpagecache\db\Table;
 
 /**
  * @author    Benjamin Ammann
- * @package   PageCache
+ * @package   HOMMPageCache
  * @since     0.0.1
  */
 class Install extends Migration

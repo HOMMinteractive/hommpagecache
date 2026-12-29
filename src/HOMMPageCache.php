@@ -1,15 +1,15 @@
 <?php
 
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache;
+namespace homm\hommpagecache;
 
 use Craft;
 use craft\web\View;
@@ -25,23 +25,23 @@ use craft\events\PluginEvent;
 use craft\events\TemplateEvent;
 use craft\helpers\ElementHelper;
 use craft\utilities\ClearCaches;
-use suhype\pagecache\models\Settings;
+use homm\hommpagecache\models\Settings;
 use craft\events\RegisterCacheOptionsEvent;
 use craft\web\twig\variables\CraftVariable;
 use craft\events\RegisterElementActionsEvent;
-use suhype\pagecache\services\PageCacheService;
+use homm\hommpagecache\services\PageCacheService;
 use craft\console\Application as ConsoleApplication;
 use craft\events\DefineHtmlEvent;
-use suhype\pagecache\elements\actions\PageCacheAction;
-use suhype\pagecache\services\CreateCacheService;
-use suhype\pagecache\services\DeleteCacheService;
-use suhype\pagecache\services\RefreshCacheService;
-use suhype\pagecache\services\ServeCacheService;
-use suhype\pagecache\services\TrackingService;
-use suhype\pagecache\services\DiagnosticsService;
-use suhype\pagecache\services\TemplateAuditService;
-use suhype\pagecache\utilities\PageCacheUtility;
-use suhype\pagecache\mcp\PageCacheCapabilities;
+use homm\hommpagecache\elements\actions\PageCacheAction;
+use homm\hommpagecache\services\CreateCacheService;
+use homm\hommpagecache\services\DeleteCacheService;
+use homm\hommpagecache\services\RefreshCacheService;
+use homm\hommpagecache\services\ServeCacheService;
+use homm\hommpagecache\services\TrackingService;
+use homm\hommpagecache\services\DiagnosticsService;
+use homm\hommpagecache\services\TemplateAuditService;
+use homm\hommpagecache\utilities\PageCacheUtility;
+use homm\hommpagecache\mcp\PageCacheCapabilities;
 use craft\events\RegisterComponentTypesEvent;
 use craft\events\RegisterCpNavItemsEvent;
 use craft\services\Utilities;
@@ -50,13 +50,14 @@ use craft\web\UrlManager;
 use craft\web\twig\variables\Cp;
 use yii\base\Application as YiiApplication;
 use yii\queue\Queue as YiiQueue;
-use suhype\pagecache\variables\PageCacheVariable;
+use homm\hommpagecache\variables\LegacyPageCacheVariable;
+use homm\hommpagecache\variables\PageCacheVariable;
 
 /**
- * Class PageCache
+ * Class HOMMPageCache
  *
  * @author    Benjamin Ammann
- * @package   PageCache
+ * @package   HOMMPageCache
  * @since     0.0.1
  *
  * @property  PageCacheService $pageCacheService
@@ -68,13 +69,13 @@ use suhype\pagecache\variables\PageCacheVariable;
  * @property  DiagnosticsService $diagnosticsService
  * @property  TemplateAuditService $templateAuditService
  */
-class PageCache extends Plugin
+class HOMMPageCache extends Plugin
 {
     // Static Properties
     // =========================================================================
 
     /**
-     * @var PageCache
+     * @var HOMMPageCache
      */
     public static $plugin;
 
@@ -110,6 +111,7 @@ class PageCache extends Plugin
     public const GLOBAL_ACTION_RECREATE = 'recreate';
 
     public const GLOBAL_ACTION_REFRESH = 'refresh';
+    private const LEGACY_HANDLE = 'pagecache';
     public const GLOBAL_ACTION_DELETE = 'delete';
 
     // Private Properties
@@ -156,7 +158,9 @@ class PageCache extends Plugin
             function (Event $event) {
                 /** @var CraftVariable $variable */
                 $variable = $event->sender;
-                $variable->set('pagecache', PageCacheVariable::class);
+                $variable->set('hommpagecache', PageCacheVariable::class);
+                // Deprecated alias of the former handle "pagecache", removed with the next major release
+                $variable->set('pagecache', LegacyPageCacheVariable::class);
             }
         );
     }
@@ -173,7 +177,7 @@ class PageCache extends Plugin
                 }
 
                 $event->html .= Craft::$app->view->renderTemplate(
-                    'pagecache/_sidebar/element',
+                    'hommpagecache/_sidebar/element',
                     [
                         'entry' => $entry,
                         'enabled' => $this->settings->enabled,
@@ -212,8 +216,8 @@ class PageCache extends Plugin
                     return;
                 }
 
-                switch (PageCache::$plugin->settings->globalSaveAction) {
-                    case PageCache::GLOBAL_ACTION_DELETE:
+                switch (HOMMPageCache::$plugin->settings->globalSaveAction) {
+                    case HOMMPageCache::GLOBAL_ACTION_DELETE:
                         $this->deleteCacheService->delete($event->sender->siteId);
                         break;
 
@@ -347,9 +351,9 @@ class PageCache extends Plugin
             UrlManager::class,
             UrlManager::EVENT_REGISTER_CP_URL_RULES,
             function (RegisterUrlRulesEvent $event) {
-                $event->rules['pagecache'] = 'pagecache/utility/index';
+                $event->rules['hommpagecache'] = 'hommpagecache/utility/index';
                 // Fallback of the "Refresh cache" navigation item without JavaScript
-                $event->rules['pagecache/refresh'] = 'pagecache/utility/index';
+                $event->rules['hommpagecache/refresh'] = 'hommpagecache/utility/index';
             }
         );
 
@@ -363,24 +367,24 @@ class PageCache extends Plugin
 
                 if ($this->settings->showInCpNav) {
                     $event->navItems[] = [
-                        'url' => 'pagecache',
-                        'label' => Craft::t('pagecache', 'Page Cache'),
-                        'icon' => '@suhype/pagecache/icon-mask.svg',
+                        'url' => 'hommpagecache',
+                        'label' => Craft::t('hommpagecache', 'Page Cache'),
+                        'icon' => '@homm/hommpagecache/icon-mask.svg',
                         'badgeCount' => PageCacheUtility::badgeCount(),
                     ];
                 }
 
                 if ($this->settings->showRefreshInCpNav) {
                     $event->navItems[] = [
-                        'url' => 'pagecache/refresh',
-                        'label' => Craft::t('pagecache', 'Refresh cache'),
+                        'url' => 'hommpagecache/refresh',
+                        'label' => Craft::t('hommpagecache', 'Refresh cache'),
                         'icon' => 'arrows-rotate',
                     ];
 
                     // Navigation items are links (Craft adds ?site=…), the refresh is a POST request
                     Craft::$app->getView()->registerJs(<<<JS
 document.addEventListener('click', (event) => {
-    const link = event.target.closest('#nav-pagecache-refresh-link, a[href*="/pagecache/refresh"]');
+    const link = event.target.closest('#nav-hommpagecache-refresh-link, a[href*="/hommpagecache/refresh"]');
     if (!link) {
         return;
     }
@@ -389,7 +393,7 @@ document.addEventListener('click', (event) => {
         return;
     }
     link.classList.add('loading');
-    Craft.sendActionRequest('POST', 'pagecache/utility/refresh')
+    Craft.sendActionRequest('POST', 'hommpagecache/utility/refresh')
         .then(({ data }) => Craft.cp.displayNotice(data.message))
         .catch(({ response }) => Craft.cp.displayError(response?.data?.message))
         .finally(() => link.classList.remove('loading'));
@@ -425,9 +429,9 @@ JS);
             ClearCaches::EVENT_REGISTER_CACHE_OPTIONS,
             function (RegisterCacheOptionsEvent $event) {
                 $event->options[] = [
-                    'key' => 'pagecache',
-                    'label' => Craft::t('pagecache', 'Page Cache'),
-                    'action' => [PageCache::$plugin->deleteCacheService, 'delete'],
+                    'key' => 'hommpagecache',
+                    'label' => Craft::t('hommpagecache', 'Page Cache'),
+                    'action' => [HOMMPageCache::$plugin->deleteCacheService, 'delete'],
                 ];
             }
         );
@@ -447,7 +451,7 @@ JS);
     protected function settingsHtml(): ?string
     {
         return Craft::$app->view->renderTemplate(
-            'pagecache/settings',
+            'hommpagecache/settings',
             [
                 'settings' => $this->getSettings(),
                 'overrides' => $this->getConfigOverrides(),
@@ -456,13 +460,13 @@ JS);
     }
 
     /**
-     * Settings set in config/pagecache.php, they can't be changed in the control panel
+     * Settings set in config/hommpagecache.php, they can't be changed in the control panel
      *
      * @return array<string>
      */
     public function getConfigOverrides(): array
     {
-        return array_keys(Craft::$app->getConfig()->getConfigFromFile($this->handle));
+        return array_keys(Craft::$app->getConfig()->getConfigFromFile($this->handle) + $this->getLegacyConfig());
     }
 
     /**
@@ -496,11 +500,64 @@ JS);
         /** @var \craft\web\Controller $controller */
         $controller = Craft::$app->controller;
 
-        return $controller->renderTemplate('pagecache/_settings/page', [
+        return $controller->renderTemplate('hommpagecache/_settings/page', [
             'plugin' => $this,
             'settingsHtml' => $settingsHtml,
             'readOnly' => $readOnly,
         ]);
+    }
+
+    // Legacy support (former package suhype/craft-pagecache, handle "pagecache")
+    // =========================================================================
+
+    /**
+     * Settings of `config/pagecache.php`, only used as long as `config/hommpagecache.php` does not exist
+     *
+     * @return array<string, mixed>
+     */
+    private function getLegacyConfig(): array
+    {
+        $config = Craft::$app->getConfig();
+
+        if ($config->getConfigFromFile($this->handle) !== []) {
+            return [];
+        }
+
+        return $config->getConfigFromFile(self::LEGACY_HANDLE);
+    }
+
+    /**
+     * Keeps projects working that still use the former names. Remove with the next major release.
+     *
+     * - classes `suhype\pagecache\PageCache` and `suhype\pagecache\models\Settings` (used in `config/pagecache.php`)
+     * - console routes `pagecache/*`
+     * - settings of `config/pagecache.php`
+     */
+    private function registerLegacyAliases(): void
+    {
+        $aliases = [
+            'suhype\\pagecache\\PageCache' => self::class,
+            'suhype\\pagecache\\models\\Settings' => Settings::class,
+        ];
+
+        foreach ($aliases as $alias => $class) {
+            if (!class_exists($alias)) {
+                class_alias($class, $alias);
+            }
+        }
+
+        if (Craft::$app instanceof ConsoleApplication && !Craft::$app->hasModule(self::LEGACY_HANDLE)) {
+            Craft::$app->setModule(self::LEGACY_HANDLE, $this);
+        }
+
+        $legacy = $this->getLegacyConfig();
+        if ($legacy) {
+            Craft::$app->getDeprecator()->log(
+                'hommpagecache.legacyConfig',
+                'The config file `config/pagecache.php` is deprecated. Rename it to `config/hommpagecache.php`.'
+            );
+            $this->getSettings()->setAttributes($legacy, false);
+        }
     }
 
     // Public Methods
@@ -514,6 +571,8 @@ JS);
         parent::init();
         self::$plugin = $this;
 
+        $this->registerLegacyAliases();
+
         $this->setComponents([
             'pageCacheService' => PageCacheService::class,
             'createCacheService' => CreateCacheService::class,
@@ -526,7 +585,7 @@ JS);
         ]);
 
         if (Craft::$app instanceof ConsoleApplication) {
-            $this->controllerNamespace = 'suhype\pagecache\console\controllers';
+            $this->controllerNamespace = 'homm\hommpagecache\console\controllers';
         }
 
         if (Craft::$app->request->getIsSiteRequest()) {
@@ -590,7 +649,7 @@ JS);
 
         Craft::info(
             Craft::t(
-                'pagecache',
+                'hommpagecache',
                 '{name} plugin loaded',
                 ['name' => $this->name]
             ),

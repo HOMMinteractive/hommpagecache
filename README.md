@@ -1,12 +1,14 @@
-# Page Cache plugin for Craft CMS
+# HOMM Page Cache for Craft CMS
 
-Simple but useful Page Cache Plugin.
+![Logo](resources/img/plugin-logo.svg)
+
+Simple but useful page cache plugin.
 
 With this plugin you can create static HTML files of your entries.
 
 ## Requirements
 
-This plugin requires Craft CMS 3.x or later.
+This plugin requires Craft CMS 5.x and PHP 8.2+.
 
 ## Installation
 
@@ -21,10 +23,26 @@ cd /path/to/project
 2. Then tell Composer to load the plugin:
 
 ```bash
-composer require suhype/craft-pagecache
+composer require homm/hommpagecache
 ```
 
-3. In the Control Panel, go to _Settings_ → _Plugins_ and click the “Install” button for Page Cache.
+3. In the Control Panel, go to _Settings_ → _Plugins_ and click the “Install” button for HOMM Page Cache.
+
+## Upgrading from `suhype/craft-pagecache` (handle `pagecache`)
+
+Version 3.0.0 renamed the plugin: package `homm/hommpagecache`, handle `hommpagecache`, namespace `homm\hommpagecache`.
+
+An installed `suhype/craft-pagecache` is renamed automatically the first time Craft loads the plugins after the update: the `plugins` row, the project config entry (`plugins.pagecache` → `plugins.hommpagecache`), the migration history, the `utility:pagecache` permission and the database tables. The settings and the cached pages are kept, no migration or manual database step is needed.
+
+In the project:
+
+1. Replace the package: `composer remove suhype/craft-pagecache --no-update && composer require homm/hommpagecache:^3.0`. (`suhype/craft-pagecache` 2.5.0 only requires the new package, so a plain `composer update` of the old constraint works as well.)
+2. Rename `plugins.pagecache` to `plugins.hommpagecache` in `config/project/project.yaml` and commit it together with the update, otherwise `craft up` on production reports a project config difference.
+3. Optional (the old names keep working): rename `config/pagecache.php` to `config/hommpagecache.php`, `craft.pagecache` to `craft.hommpagecache` in Twig and the console routes `pagecache/*` to `hommpagecache/*`.
+
+HOMM-Tools has `bin/pagecache-rename <project> --apply` which does all of this (dry run without `--apply`).
+
+The old names are deprecated (a deprecation is logged) and removed with the next major release: console routes `pagecache/*`, `craft.pagecache` in Twig, `config/pagecache.php` and the classes `suhype\pagecache\PageCache` and `suhype\pagecache\models\Settings` used in config files. The cache folder (`@webroot/pagecache`), the rewrite rules and the `PAGECACHE_ENABLED` environment variable stay the same.
 
 ## Page Cache Overview
 
@@ -32,7 +50,7 @@ Page Cache is a Craft CMS plugin which can create static HTML files of your entr
 
 ## Configuring Page Cache
 
-Go to _Settings_ → _Page Cache_ to setup the configuration options (grouped in tabs). Every setting can also be set in `config/pagecache.php`, copy [resources/config/pagecache.php](resources/config/pagecache.php) as a starting point. Settings from the config file are locked in the control panel.
+Go to _Settings_ → _Plugins_ → _HOMM Page Cache_ to setup the configuration options (grouped in tabs). Every setting can also be set in `config/hommpagecache.php`, copy [resources/config/hommpagecache.php](resources/config/hommpagecache.php) as a starting point. Settings from the config file are locked in the control panel.
 
 - **Enabled caching**: Enable or disable the caching. Note: you need to delete the cache manually.
 - **Enable gzip compression**: Serve gzip compressed cached files.
@@ -103,17 +121,17 @@ While a page is rendered, the plugin remembers:
 
 When an element is saved or deleted, the pages that showed it are refreshed right away. Whether a new or changed element appears in a stored element query is checked by the queue job, because it runs the queries again. Queries for specific elements (by ID, nested elements of an owner, eager loading) are covered by the element tracking.
 
-Entries change status without being saved when their post or expiry date passes. Their pages are refreshed by `php craft pagecache/cache/refresh-expired`. Site requests run this check every 5 minutes as well, but run it with a cron job (e.g. every 5 minutes) if the site has little traffic or cached pages are served by the rewrite rules:
+Entries change status without being saved when their post or expiry date passes. Their pages are refreshed by `php craft hommpagecache/cache/refresh-expired`. Site requests run this check every 5 minutes as well, but run it with a cron job (e.g. every 5 minutes) if the site has little traffic or cached pages are served by the rewrite rules:
 
 ```bash
-*/5 * * * * php /path/to/project/craft pagecache/cache/refresh-expired
+*/5 * * * * php /path/to/project/craft hommpagecache/cache/refresh-expired
 ```
 
 After updating to 2.3, the existing caches are generated again once, so their dependencies are known.
 
 Limitations:
 
-- Content inside `{% cache %}` tags is not tracked when Craft serves it from its template cache (no queries run). Avoid `{% cache %}` on cached pages (tags with `unless pageCacheEnabled` or `if not pageCacheEnabled` are not reported by the template optimizations), or refresh the pages with `craft.pagecache.tags()` and the tag actions.
+- Content inside `{% cache %}` tags is not tracked when Craft serves it from its template cache (no queries run). Avoid `{% cache %}` on cached pages (tags with `unless pageCacheEnabled` or `if not pageCacheEnabled` are not reported by the template optimizations), or refresh the pages with `craft.hommpagecache.tags()` and the tag actions.
 - Queries restricted by custom conditions (e.g. `.andWhere()`, relation fields) are not stored as queries; the elements they return are tracked.
 - Globals are not tracked, see **When globals are saved**.
 
@@ -122,13 +140,13 @@ Limitations:
 Exclude a page from the cache in its template:
 
 ```twig
-{% do craft.pagecache.exclude() %}
+{% do craft.hommpagecache.exclude() %}
 ```
 
 Tag a page, so it can be refreshed or deleted by tag (`--tags` in the console commands):
 
 ```twig
-{% do craft.pagecache.tags(['news', 'events']) %}
+{% do craft.hommpagecache.tags(['news', 'events']) %}
 ```
 
 These pages are never cached automatically:
@@ -141,7 +159,7 @@ These pages are never cached automatically:
 
 ### Cache-Control headers
 
-`Cache-Control` headers (e.g. `{% header "Cache-Control: no-cache" %}`) only control browsers and proxies, **not** the page cache: the page is still cached on the server. Use `craft.pagecache.exclude()` to exclude a page.
+`Cache-Control` headers (e.g. `{% header "Cache-Control: no-cache" %}`) only control browsers and proxies, **not** the page cache: the page is still cached on the server. Use `craft.hommpagecache.exclude()` to exclude a page.
 
 Note that cached pages are served without the headers of the template, by the web server (rewrite rules) or by the plugin. If browsers must not cache a page, also set the `Cache-Control` header for cached pages in the web server configuration (the Apache rewrite examples already send `no-cache`, see “Add rewrite rules”).
 
@@ -154,51 +172,51 @@ Note that cached pages are served without the headers of the template, by the we
 
 On Craft 5.12+, the plugin adds tools to Craft's MCP server (same permission as the utility):
 
-- `pagecache_status`: settings, cached pages, queue, notices
-- `pagecache_page_status`: whether the page of an element is cached and since when
-- `pagecache_refresh`: refresh pages by URL, element ID, tag, site or all
-- `pagecache_clear`: delete pages by tag, site or all
-- `pagecache_warm`: cache all pages
+- `hommpagecache_status`: settings, cached pages, queue, notices
+- `hommpagecache_page_status`: whether the page of an element is cached and since when
+- `hommpagecache_refresh`: refresh pages by URL, element ID, tag, site or all
+- `hommpagecache_clear`: delete pages by tag, site or all
+- `hommpagecache_warm`: cache all pages
 
-Craft's own `caches_clear` tool can clear the whole page cache as well (key `pagecache`).
+Craft's own `caches_clear` tool can clear the whole page cache as well (key `hommpagecache`).
 
 ## Console commands
 
 Clear the whole page cache (this is the same as under _Utilities_):
 
 ```bash
-php craft clear-caches/pagecache
+php craft clear-caches/hommpagecache
 ```
 
 Refresh all cached pages (optionally only for a site or for pages with one of the given tags):
 
 ```bash
-php craft pagecache/cache/refresh
-php craft pagecache/cache/refresh --siteId=1 --tags=news,events
+php craft hommpagecache/cache/refresh
+php craft hommpagecache/cache/refresh --siteId=1 --tags=news,events
 ```
 
 Delete cached pages (same options as `refresh`):
 
 ```bash
-php craft pagecache/cache/delete --tags=news
+php craft hommpagecache/cache/delete --tags=news
 ```
 
 Warm the cache of all entries with URL's:
 
 ```bash
-php craft pagecache/cache
+php craft hommpagecache/cache
 ```
 
 Generate the cache of the given pages right away, without the queue (comma-separated absolute URLs, e.g. the most important pages after a deploy; exit code 1 if a page failed):
 
 ```bash
-php craft pagecache/cache/generate-urls "https://example.com/,https://example.com/contact"
+php craft hommpagecache/cache/generate-urls "https://example.com/,https://example.com/contact"
 ```
 
 Refresh the pages of entries whose post or expiry date passed (see [Dependency tracking](#dependency-tracking)):
 
 ```bash
-php craft pagecache/cache/refresh-expired
+php craft hommpagecache/cache/refresh-expired
 ```
 
 ## Page Cache Roadmap
@@ -207,4 +225,4 @@ Some things to do, and ideas for potential features:
 
 - Add entry action to exclude entries
 
-Brought to you by [Benjamin Ammann](https://github.com/ammannbe)
+Brought to you by [Benjamin Ammann](https://github.com/HOMMinteractive)

@@ -1,10 +1,10 @@
 <?php
 
-namespace suhype\pagecache\migrations;
+namespace homm\hommpagecache\migrations;
 
 use Craft;
 use craft\db\Migration;
-use suhype\pagecache\records\PageCacheRecord;
+use homm\hommpagecache\records\PageCacheRecord;
 
 /**
  * m250502_170758_add_columns_to_pagecacherecords_table migration.

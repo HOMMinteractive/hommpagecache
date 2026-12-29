@@ -1,33 +1,33 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\db;
+namespace homm\hommpagecache\db;
 
 /**
  * Database tables of the plugin
  */
 abstract class Table
 {
-    public const CACHES = '{{%pagecache_pagecacherecords}}';
-    public const QUEUE = '{{%pagecache_pagecachequeuerecord}}';
+    public const CACHES = '{{%hommpagecache_caches}}';
+    public const QUEUE = '{{%hommpagecache_queue}}';
 
     /**
      * Elements rendered on a cached page
      */
-    public const ELEMENTS = '{{%pagecache_elements}}';
+    public const ELEMENTS = '{{%hommpagecache_elements}}';
 
     /**
      * Element queries executed on cached pages
      */
-    public const QUERIES = '{{%pagecache_queries}}';
+    public const QUERIES = '{{%hommpagecache_queries}}';
 
     /**
      * Which cached page executed which element query
      */
-    public const CACHE_QUERIES = '{{%pagecache_cachequeries}}';
+    public const CACHE_QUERIES = '{{%hommpagecache_cachequeries}}';
 }

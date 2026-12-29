@@ -1,17 +1,17 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
- * @link      https://github.com/ammannbe/craft-pagecache
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive/hommpagecache
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\services;
+namespace homm\hommpagecache\services;
 
 use Craft;
 use craft\base\Component;
 use craft\helpers\FileHelper;
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\HOMMPageCache;
 
 /**
  * Finds template patterns that don't work well with a static page cache:
@@ -118,51 +118,51 @@ class TemplateAuditService extends Component
 
         return match ($id) {
             'csrfInput', 'csrfToken', DiagnosticsService::NOTICE_CSRF => [
-                'title' => Craft::t('pagecache', 'Static CSRF token'),
-                'description' => Craft::t('pagecache', 'The page uses a CSRF token while rendering. The token belongs to the visitor who rendered the page, so forms would fail for everyone else. These pages are not cached.'),
-                'fix' => Craft::t('pagecache', 'Use `{{ csrfInput({ async: true }) }}` (or `asyncCsrfInputs` in the general config). For JavaScript, fetch the token from `/actions/users/session-info` instead of `craft.app.request.csrfToken`.'),
+                'title' => Craft::t('hommpagecache', 'Static CSRF token'),
+                'description' => Craft::t('hommpagecache', 'The page uses a CSRF token while rendering. The token belongs to the visitor who rendered the page, so forms would fail for everyone else. These pages are not cached.'),
+                'fix' => Craft::t('hommpagecache', 'Use `{{ csrfInput({ async: true }) }}` (or `asyncCsrfInputs` in the general config). For JavaScript, fetch the token from `/actions/users/session-info` instead of `craft.app.request.csrfToken`.'),
                 'docs' => $readme . '#excluding-pages-and-tags',
             ],
             'cacheTag' => [
-                'title' => Craft::t('pagecache', '`{% cache %}` tag'),
-                'description' => Craft::t('pagecache', 'Content from Craft’s template cache runs no element queries, so dependency tracking doesn’t see it. Pages showing it may not be refreshed when its entries change. The page cache makes the template cache unnecessary.'),
-                'fix' => Craft::t('pagecache', 'Remove the `{% cache %}` tags on pages that are cached by the page cache, or refresh those pages by tag (`craft.pagecache.tags()`).'),
+                'title' => Craft::t('hommpagecache', '`{% cache %}` tag'),
+                'description' => Craft::t('hommpagecache', 'Content from Craft’s template cache runs no element queries, so dependency tracking doesn’t see it. Pages showing it may not be refreshed when its entries change. The page cache makes the template cache unnecessary.'),
+                'fix' => Craft::t('hommpagecache', 'Remove the `{% cache %}` tags on pages that are cached by the page cache, or refresh those pages by tag (`craft.hommpagecache.tags()`).'),
                 'docs' => $readme . '#dependency-tracking',
             ],
             'random', DiagnosticsService::NOTICE_RANDOM => [
-                'title' => Craft::t('pagecache', 'Random content'),
-                'description' => Craft::t('pagecache', 'Random order or random values are frozen in the cached page: every visitor gets the same “random” result until the page is refreshed.'),
-                'fix' => Craft::t('pagecache', 'Output all candidates and pick or shuffle them with JavaScript in the browser, or accept that the result only changes when the page is refreshed.'),
+                'title' => Craft::t('hommpagecache', 'Random content'),
+                'description' => Craft::t('hommpagecache', 'Random order or random values are frozen in the cached page: every visitor gets the same “random” result until the page is refreshed.'),
+                'fix' => Craft::t('hommpagecache', 'Output all candidates and pick or shuffle them with JavaScript in the browser, or accept that the result only changes when the page is refreshed.'),
                 'docs' => null,
             ],
             'now' => [
-                'title' => Craft::t('pagecache', 'Current date or time'),
-                'description' => Craft::t('pagecache', '`now` is frozen in the cached page (e.g. “open now”, countdowns, “new” badges). Fine for things like the copyright year.'),
-                'fix' => Craft::t('pagecache', 'Calculate time dependent output with JavaScript in the browser, or use post and expiry dates on entries (refreshed automatically).'),
+                'title' => Craft::t('hommpagecache', 'Current date or time'),
+                'description' => Craft::t('hommpagecache', '`now` is frozen in the cached page (e.g. “open now”, countdowns, “new” badges). Fine for things like the copyright year.'),
+                'fix' => Craft::t('hommpagecache', 'Calculate time dependent output with JavaScript in the browser, or use post and expiry dates on entries (refreshed automatically).'),
                 'docs' => null,
             ],
             'paginate' => [
-                'title' => Craft::t('pagecache', 'Pagination'),
-                'description' => Craft::t('pagecache', 'Page 1 is cached, further pages (e.g. `news/p2` or `?page=2`) are always rendered by Craft.'),
-                'fix' => Craft::t('pagecache', 'Nothing to fix. For many visits on further pages, consider “load more” with JavaScript, or enable caching of query strings with included URL’s for `?page=`.'),
+                'title' => Craft::t('hommpagecache', 'Pagination'),
+                'description' => Craft::t('hommpagecache', 'Page 1 is cached, further pages (e.g. `news/p2` or `?page=2`) are always rendered by Craft.'),
+                'fix' => Craft::t('hommpagecache', 'Nothing to fix. For many visits on further pages, consider “load more” with JavaScript, or enable caching of query strings with included URL’s for `?page=`.'),
                 'docs' => null,
             ],
             'cacheControl' => [
-                'title' => Craft::t('pagecache', '`Cache-Control` header'),
-                'description' => Craft::t('pagecache', 'The header only controls browsers and proxies, the page is still cached. Cached pages are served without the headers of the template.'),
-                'fix' => Craft::t('pagecache', 'Use `{% do craft.pagecache.exclude() %}` to exclude a page from the page cache. Set browser cache headers for cached pages in the web server configuration.'),
+                'title' => Craft::t('hommpagecache', '`Cache-Control` header'),
+                'description' => Craft::t('hommpagecache', 'The header only controls browsers and proxies, the page is still cached. Cached pages are served without the headers of the template.'),
+                'fix' => Craft::t('hommpagecache', 'Use `{% do craft.hommpagecache.exclude() %}` to exclude a page from the page cache. Set browser cache headers for cached pages in the web server configuration.'),
                 'docs' => $readme . '#cache-control-headers',
             ],
             DiagnosticsService::NOTICE_TRANSFORMS => [
-                'title' => Craft::t('pagecache', 'Image transforms not generated yet'),
-                'description' => Craft::t('pagecache', 'These pages contained image transform URLs which were not generated yet, so they were not cached.'),
-                'fix' => Craft::t('pagecache', 'Set `generateTransformsBeforePageLoad` to `true` in `config/general.php`, so transforms are generated while rendering, and make sure the queue is running.'),
+                'title' => Craft::t('hommpagecache', 'Image transforms not generated yet'),
+                'description' => Craft::t('hommpagecache', 'These pages contained image transform URLs which were not generated yet, so they were not cached.'),
+                'fix' => Craft::t('hommpagecache', 'Set `generateTransformsBeforePageLoad` to `true` in `config/general.php`, so transforms are generated while rendering, and make sure the queue is running.'),
                 'docs' => 'https://craftcms.com/docs/5.x/reference/config/general.html#generatetransformsbeforepageload',
             ],
             DiagnosticsService::NOTICE_QUERIES => [
-                'title' => Craft::t('pagecache', 'Many element queries'),
-                'description' => Craft::t('pagecache', 'These pages run more than {count} element queries, usually because related elements are loaded in a loop. Every uncached render and every regeneration is slow.', ['count' => DiagnosticsService::QUERY_COUNT_THRESHOLD]),
-                'fix' => Craft::t('pagecache', 'Eager load relations and nested entries with `.with([…])` on the query, or `.eagerly()` on fields used in loops.'),
+                'title' => Craft::t('hommpagecache', 'Many element queries'),
+                'description' => Craft::t('hommpagecache', 'These pages run more than {count} element queries, usually because related elements are loaded in a loop. Every uncached render and every regeneration is slow.', ['count' => DiagnosticsService::QUERY_COUNT_THRESHOLD]),
+                'fix' => Craft::t('hommpagecache', 'Eager load relations and nested entries with `.with([…])` on the query, or `.eagerly()` on fields used in loops.'),
                 'docs' => 'https://craftcms.com/docs/5.x/development/eager-loading.html',
             ],
             default => ['title' => $id, 'description' => '', 'fix' => '', 'docs' => null],
@@ -234,7 +234,7 @@ class TemplateAuditService extends Component
     private function buildFindings(array $matches): array
     {
         $rules = $this->patterns();
-        $stored = PageCache::$plugin->diagnosticsService->getStoredNotices();
+        $stored = HOMMPageCache::$plugin->diagnosticsService->getStoredNotices();
         $generalConfig = Craft::$app->getConfig()->getGeneral();
         $findings = [];
 
@@ -296,7 +296,7 @@ class TemplateAuditService extends Component
 
     private function promptIntro(): string
     {
-        return 'You are working on a Craft CMS ' . Craft::$app->getVersion() . ' project. It uses the "Page Cache" plugin (suhype/craft-pagecache): '
+        return 'You are working on a Craft CMS ' . Craft::$app->getVersion() . ' project. It uses the "Page Cache" plugin (homm/hommpagecache): '
             . 'pages are stored as static HTML files and served to guests without running Craft, logged-in users get the live pages. '
             . 'While a page renders, the plugin tracks its elements and element queries and refreshes the page when one of them changes. '
             . 'Templates are in `templates/`.';

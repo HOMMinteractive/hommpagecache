@@ -1,18 +1,18 @@
 {
-    "name": "suhype/craft-pagecache",
-    "description": "Simple HTML Page Cache Plugin",
+    "name": "homm/hommpagecache",
+    "description": "Static HTML page cache for Craft CMS",
     "type": "craft-plugin",
-    "version": "2.4.1",
     "keywords": [
         "craft",
         "cms",
         "craftcms",
         "craft-plugin",
-        "page cache"
+        "page cache",
+        "homm"
     ],
     "support": {
-        "docs": "https://github.com/ammannbe/craft-pagecache/blob/main/README.md",
-        "issues": "https://github.com/ammannbe/craft-pagecache/issues"
+        "docs": "https://github.com/HOMMinteractive/hommpagecache/blob/main/README.md",
+        "issues": "https://github.com/HOMMinteractive/hommpagecache/issues"
     },
     "license": "proprietary",
     "authors": [
@@ -27,20 +27,23 @@
     },
     "autoload": {
         "psr-4": {
-          "suhype\\pagecache\\": "src/"
-        }
+            "homm\\hommpagecache\\": "src/"
+        },
+        "files": [
+            "src/legacy/bootstrap.php"
+        ]
     },
     "extra": {
-        "name": "Page Cache",
-        "handle": "pagecache",
-        "developer": "Benjamin Ammann",
-        "developerUrl": "https://github.com/ammannbe",
-        "documentationUrl": "https://github.com/ammannbe/craft-pagecache/blob/main/README.md",
-        "changelogUrl": "https://raw.githubusercontent.com/ammannbe/craft-pagecache/main/CHANGELOG.md",
+        "name": "HOMM Page Cache",
+        "handle": "hommpagecache",
+        "developer": "HOMM interactive",
+        "developerUrl": "https://github.com/HOMMinteractive",
+        "documentationUrl": "https://github.com/HOMMinteractive/hommpagecache/blob/main/README.md",
+        "changelogUrl": "https://raw.githubusercontent.com/HOMMinteractive/hommpagecache/main/CHANGELOG.md",
         "components": {
-            "pageCacheService": "suhype\\pagecache\\services\\PageCacheService"
+            "pageCacheService": "homm\\hommpagecache\\services\\PageCacheService"
         },
-        "class": "suhype\\pagecache\\PageCache"
+        "class": "homm\\hommpagecache\\HOMMPageCache"
     },
     "minimum-stability": "dev",
     "config": {

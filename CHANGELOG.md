@@ -1,14 +1,25 @@
-# Page Cache Changelog
+# HOMM Page Cache Changelog
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## Unreleased
+## 3.0.0 - Unreleased
 
 ### Changed
 
+- Renamed the plugin to HOMM Page Cache: package `homm/hommpagecache` (was `suhype/craft-pagecache`), handle `hommpagecache` (was `pagecache`), namespace `homm\hommpagecache` (was `suhype\pagecache`), plugin class `HOMMPageCache`
+- Renamed the config file to `config/hommpagecache.php`, the Twig variable to `craft.hommpagecache`, the console routes to `hommpagecache/*`, the MCP tools to `hommpagecache_*`, the utility permission to `utility:hommpagecache` and the clear-caches option to `hommpagecache`
+- Renamed the database tables to `hommpagecache_*`
+- The cache folder (`@webroot/pagecache`), the rewrite rules, the cache markers and the `PAGECACHE_ENABLED` environment variable are unchanged
 - The Apache rewrite examples send `Cache-Control: no-cache` for pages served from the cache, so browsers revalidate them (ETag, 304) instead of guessing the freshness from `Last-Modified`
+- New icon and logo
+- An installed `suhype/craft-pagecache` is renamed automatically (plugin, project config, permission, database tables), the cached pages and settings are kept
+
+### Deprecated
+
+- The former console routes `pagecache/*`, `craft.pagecache` in Twig, `config/pagecache.php` and the classes `suhype\pagecache\PageCache` / `suhype\pagecache\models\Settings` still work and log a deprecation. They are removed with the next major release
+- Upgrade from `suhype/craft-pagecache`: see the README
 
 ## 2.4.1 - 2026-12-04
 

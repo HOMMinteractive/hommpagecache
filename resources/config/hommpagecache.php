@@ -3,14 +3,14 @@
 /**
  * Page Cache config
  *
- * Copy this file to config/pagecache.php. Every setting set here is locked in the control panel
+ * Copy this file to config/hommpagecache.php. Every setting set here is locked in the control panel
  * (Settings → Page Cache). Remove a setting to manage it in the control panel (project config) again.
  * Multi-environment configs are supported, e.g. ['*' => [...], 'dev' => [...]].
  */
 
 use craft\helpers\App;
-use suhype\pagecache\models\Settings;
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\models\Settings;
+use homm\hommpagecache\HOMMPageCache;
 
 return [
     // Cache pages and serve them from the cache
@@ -25,8 +25,8 @@ return [
     // Remember which elements and element queries a page uses, to refresh it when one of them changes
     'trackDependencies' => true,
 
-    // What happens when globals are saved: PageCache::GLOBAL_ACTION_REFRESH or PageCache::GLOBAL_ACTION_DELETE
-    'globalSaveAction' => PageCache::GLOBAL_ACTION_REFRESH,
+    // What happens when globals are saved: HOMMPageCache::GLOBAL_ACTION_REFRESH or HOMMPageCache::GLOBAL_ACTION_DELETE
+    'globalSaveAction' => HOMMPageCache::GLOBAL_ACTION_REFRESH,
 
     // Show the Page Cache utility in the main navigation
     'showInCpNav' => false,

@@ -1,18 +1,18 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\models;
+namespace homm\hommpagecache\models;
 
 use craft\base\Model;
 use craft\helpers\App;
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\HOMMPageCache;
 
 class Settings extends Model
 {
@@ -34,7 +34,7 @@ class Settings extends Model
     public bool $enabled = false;
     public bool $gzip = true;
     public bool $brotli = true;
-    public string $globalSaveAction = PageCache::GLOBAL_ACTION_REFRESH;
+    public string $globalSaveAction = HOMMPageCache::GLOBAL_ACTION_REFRESH;
 
     /**
      * What happens with the cache of a page when its content changes
@@ -88,7 +88,7 @@ class Settings extends Model
             ['excludedUrls', 'default', 'value' => []],
             ['includedUrls', 'default', 'value' => []],
             ['cacheFolderPath', 'default', 'value' => '@webroot/pagecache'],
-            ['globalSaveAction', 'default', 'value' => PageCache::GLOBAL_ACTION_REFRESH],
+            ['globalSaveAction', 'default', 'value' => HOMMPageCache::GLOBAL_ACTION_REFRESH],
             ['refreshMode', 'default', 'value' => self::REFRESH_MODE_CLEAR_AND_GENERATE],
             ['refreshMode', 'in', 'range' => [
                 self::REFRESH_MODE_CLEAR_AND_GENERATE,
@@ -97,7 +97,7 @@ class Settings extends Model
             ]],
             [['generateConcurrency', 'generateTimeout'], 'integer', 'min' => 1],
             // A literal password would end up in the project config (and in git)
-            ['generatePassword', 'match', 'pattern' => '/^(\$[A-Za-z0-9_]+)?$/', 'message' => \Craft::t('pagecache', 'Use an environment variable (e.g. `$BASIC_AUTH_PASSWORD`), so the password is not stored in the project config.')],
+            ['generatePassword', 'match', 'pattern' => '/^(\$[A-Za-z0-9_]+)?$/', 'message' => \Craft::t('hommpagecache', 'Use an environment variable (e.g. `$BASIC_AUTH_PASSWORD`), so the password is not stored in the project config.')],
         ];
     }
 

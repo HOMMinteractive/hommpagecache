@@ -1,19 +1,19 @@
 <?php
 /**
- * Page Cache plugin for Craft CMS
+ * HOMM Page Cache plugin for Craft CMS
  *
  * Simple HTML Page Cache Plugin
  *
- * @link      https://github.com/ammannbe
- * @copyright Copyright (c) 2022 Benjamin Ammann
+ * @link      https://github.com/HOMMinteractive
+ * @copyright Copyright (c) 2026 HOMM interactive
  */
 
-namespace suhype\pagecache\elements\actions;
+namespace homm\hommpagecache\elements\actions;
 
 use Craft;
 use craft\web\View;
 use craft\base\ElementAction;
-use suhype\pagecache\PageCache;
+use homm\hommpagecache\HOMMPageCache;
 use craft\elements\db\ElementQueryInterface;
 
 /**
@@ -62,8 +62,8 @@ class PageCacheAction extends ElementAction
 })();
 JS, [static::class]);
 
-        return \Craft::$app->view->renderTemplate('pagecache/_actions/pagecache', [
-            'enabled' => PageCache::$plugin->settings->enabled,
+        return \Craft::$app->view->renderTemplate('hommpagecache/_actions/pagecache', [
+            'enabled' => HOMMPageCache::$plugin->settings->enabled,
         ]);
     }
 
@@ -86,16 +86,16 @@ JS, [static::class]);
         }
 
         if ($this->cache == self::ACTION_DELETE) {
-            PageCache::$plugin->deleteCacheService->deleteForElementWithQuery($entries);
+            HOMMPageCache::$plugin->deleteCacheService->deleteForElementWithQuery($entries);
         } else {
-            if (!PageCache::$plugin->settings->enabled) {
+            if (!HOMMPageCache::$plugin->settings->enabled) {
                 return true;
             }
 
-            PageCache::$plugin->refreshCacheService->refreshForElements($entries);
+            HOMMPageCache::$plugin->refreshCacheService->refreshForElements($entries);
         }
 
-        $this->setMessage(\Craft::t('pagecache', 'Process page cache'));
+        $this->setMessage(\Craft::t('hommpagecache', 'Process page cache'));
         return true;
     }
 }
