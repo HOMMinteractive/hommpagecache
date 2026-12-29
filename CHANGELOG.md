@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 3.0.1 - 2026-12-29
+
+### Fixed
+
+- The automatic rename of `suhype/craft-pagecache` takes the plugin entry from the project config file if it has the new one already, so an older stored `schemaVersion` (plugin updates with pending migrations, e.g. from 2.1) is no longer written back to the file
+
 ## 3.0.0 - 2026-12-29
 
 ### Changed

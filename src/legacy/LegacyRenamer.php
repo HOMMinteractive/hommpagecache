@@ -152,8 +152,12 @@ class LegacyRenamer
             $config = $projectConfig->get($oldPath);
 
             if ($config !== null && $projectConfig->get($newPath) === null) {
-                // Without a new timestamp: the project config file in Git (renamed by the update) has the same one
-                $projectConfig->set($newPath, $config, 'Rename the “pagecache” plugin to “hommpagecache”', false);
+                // The project config file in Git usually has the new entry already (renamed by the update). Use it,
+                // the stored entry of the old plugin may have an older schemaVersion (pending migrations), which
+                // would be written back to the file and make `craft up` refuse the project config.
+                // Without a new timestamp: the file has the same one.
+                $fromFile = $projectConfig->get($newPath, true);
+                $projectConfig->set($newPath, is_array($fromFile) ? $fromFile : $config, 'Rename the “pagecache” plugin to “hommpagecache”', false);
             }
 
             if ($config !== null) {
