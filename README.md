@@ -44,6 +44,22 @@ HOMM-Tools has `bin/pagecache-rename <project> --apply` which does all of this (
 
 The old names are deprecated (a deprecation is logged) and removed with the next major release: console routes `pagecache/*`, `craft.pagecache` in Twig, `config/pagecache.php` and the classes `suhype\pagecache\PageCache` and `suhype\pagecache\models\Settings` used in config files. The cache folder (`@webroot/pagecache`), the rewrite rules and the `PAGECACHE_ENABLED` environment variable stay the same.
 
+## Switching from Blitz
+
+```bash
+php craft hommpagecache/migrate/from-blitz            # report only
+php craft hommpagecache/migrate/from-blitz --apply    # write config/hommpagecache.php, rewrite the Twig calls
+```
+
+The command reads the Blitz settings from the project config (Blitz must still be in it) and the Twig calls in `templates/` and `modules/`:
+
+- **Settings:** `refreshMode`, query string caching, excluded URL patterns and the generator concurrency/basic auth are mapped to `config/hommpagecache.php`. Settings without an equivalent (e.g. `excludedQueryStringParams`, `includedUriPatterns`, a CDN purger) are listed as notes.
+- **Twig, rewritten automatically:** `craft.blitz.options({ cachingEnabled: false })` → `craft.hommpagecache.exclude()`, `craft.blitz.options({ tags: [...] })` → `craft.hommpagecache.tags([...])`, `craft.blitz.csrfInput()` → `csrfInput({ async: true })`.
+- **By hand:** everything else, e.g. `expiryDate`/`cacheDuration` (refresh expired entries with `php craft hommpagecache/cache/refresh-expired` in a cron job).
+- **Blocking (exit code 1):** `craft.blitz.includeDynamic()`/`includeCached()`, ESI/SSI and `cacheNonHtmlResponses` have no equivalent yet.
+
+HOMM-Tools has `bin/blitz-to-pagecache <project> --apply`, which does the whole switch in a DDEV project (this command, Composer, project config, rewrite rules, `.env.example.*`, and a migration that drops the `blitz_*` tables and `web/cache/blitz` on deploy). It stages everything and never commits.
+
 ## Page Cache Overview
 
 Page Cache is a Craft CMS plugin which can create static HTML files of your entries.

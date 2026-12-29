@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 3.1.0 - Unreleased
+
+### Added
+
+- Console command `hommpagecache/migrate/from-blitz` (report by default, `--apply` writes `config/hommpagecache.php` and rewrites `craft.blitz.options()`/`csrfInput()` calls): maps the Blitz settings and lists what has no equivalent (see the README, "Switching from Blitz")
+
 ## 3.0.1 - 2026-12-29
 
 ### Fixed
