@@ -17,15 +17,17 @@
     RewriteCond %{HTTP_COOKIE} !CraftSessionId
     RewriteCond %{HTTP:Accept-encoding} gzip
     RewriteCond %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html.gz -s
-    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html.gz [L,E=PAGECACHE:1]
+    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html.gz [L,E=PAGECACHE:1,T=text/html]
 
     RewriteCond %{REQUEST_METHOD} =GET
     RewriteCond %{HTTP_COOKIE} !CraftSessionId
     RewriteCond %{HTTP:Accept-encoding} gzip
     RewriteCond %{QUERY_STRING} ^$
     RewriteCond %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html.gz -s
-    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html.gz [L,E=PAGECACHE:1]
+    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html.gz [L,E=PAGECACHE:1,T=text/html]
 
+    # T=text/html on the rewrite rules above is needed on LiteSpeed (it ignores the T flag of this rule and would serve application/x-gzip);
+    # this rule keeps mod_deflate from compressing twice on Apache.
     RewriteRule \.html\.gz$ - [T=text/html,E=no-gzip:1]
 
     [...] # Normal page cache rewrites

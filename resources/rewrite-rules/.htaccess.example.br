@@ -17,15 +17,17 @@
     RewriteCond %{HTTP_COOKIE} !CraftSessionId
     RewriteCond %{HTTP:Accept-encoding} \bbr\b
     RewriteCond %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html.br -s
-    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html.br [L,E=PAGECACHE:1]
+    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/\@%{QUERY_STRING}/index.html.br [L,E=PAGECACHE:1,T=text/html]
 
     RewriteCond %{REQUEST_METHOD} =GET
     RewriteCond %{HTTP_COOKIE} !CraftSessionId
     RewriteCond %{HTTP:Accept-encoding} \bbr\b
     RewriteCond %{QUERY_STRING} ^$
     RewriteCond %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html.br -s
-    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html.br [L,E=PAGECACHE:1]
+    RewriteRule .* %{DOCUMENT_ROOT}/pagecache/%{HTTP_HOST}/%{REQUEST_URI}/index.html.br [L,E=PAGECACHE:1,T=text/html]
 
+    # T=text/html on the rewrite rules above also sets the type on LiteSpeed, which ignores the T flag of this rule (verified for the gzip variant);
+    # this rule keeps mod_brotli from compressing twice on Apache.
     RewriteRule \.html\.br$ - [T=text/html,E=no-brotli:1]
 
     [...] # Normal page cache rewrites

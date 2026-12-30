@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Apache rewrite examples (`.htaccess.example.gzip`, `.htaccess.example.br`): add `T=text/html` to the rewrite rules that serve the pre-compressed file. On LiteSpeed (e.g. cyon) the separate `T` rule is ignored and cached pages were served as `application/x-gzip`, which made browsers download the page instead of rendering it
+
 ## 3.2.0 - 2026-12-29
 
 ### Added
