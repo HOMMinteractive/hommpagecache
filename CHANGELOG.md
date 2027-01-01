@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## Unreleased
 
+### Changed
+
+- `extra.developer` in `composer.json` is now "HOMM interactive GmbH", the Craft Plugin Store requires it to match the organization name
+
 ### Fixed
 
 - Apache rewrite examples (`.htaccess.example.gzip`, `.htaccess.example.br`): add `T=text/html` to the rewrite rules that serve the pre-compressed file. On LiteSpeed (e.g. cyon) the separate `T` rule is ignored and cached pages were served as `application/x-gzip`, which made browsers download the page instead of rendering it
