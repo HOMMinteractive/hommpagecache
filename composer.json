@@ -36,7 +36,7 @@
     "extra": {
         "name": "HOMM Page Cache",
         "handle": "hommpagecache",
-        "developer": "HOMM interactive",
+        "developer": "HOMM interactive GmbH",
         "developerUrl": "https://github.com/HOMMinteractive",
         "documentationUrl": "https://github.com/HOMMinteractive/hommpagecache/blob/main/README.md",
         "changelogUrl": "https://raw.githubusercontent.com/HOMMinteractive/hommpagecache/main/CHANGELOG.md",
